@@ -200,25 +200,16 @@
   /* ================= RECRUITER MODE =================
      A switch beside her ripple menu stills the pond into one calm, skimmable page (resume, work, contact).
      The page sits over the pond like a sheet of still water; switching opens it as a ripple from the switch. */
+  /* Two colors only (Lauren, Dec 11): her pond teal and white. No koi, leaves, cards or photo water in here,
+     so the only color on the page comes from her work. */
   :root {
-    --rc-paper: oklch(0.975 0.01 195);
-    --rc-surface: oklch(0.995 0.004 195);
-    --rc-ink: oklch(0.29 0.05 220);
-    --rc-ink-soft: oklch(0.45 0.035 220);
-    --rc-koi: oklch(0.64 0.17 48);
-    --rc-koi-ink: oklch(0.52 0.15 45);
-    --rc-line: rgb(16 60 72 / 0.14);
-    --rc-fill: rgb(16 60 72 / 0.05);
+    --rc-teal: #0a6f80;                       /* = --pond */
+    --rc-white: #fff;
+    --rc-soft: rgb(10 111 128 / 0.78);        /* teal, a little lighter, for secondary words */
+    --rc-line: rgb(10 111 128 / 0.22);
     --rc-lede: "Shippori Mincho", "Hiragino Mincho ProN", Georgia, serif;
     --rc-body: "Helvetica Neue", Arial, sans-serif;
-    --rc-r: 14px;
   }
-  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-    --rc-paper: oklch(0.22 0.035 220); --rc-surface: oklch(0.27 0.04 218); --rc-ink: oklch(0.95 0.015 195); --rc-ink-soft: oklch(0.8 0.025 200);
-    --rc-koi: oklch(0.74 0.15 52); --rc-koi-ink: oklch(0.8 0.13 55); --rc-line: rgb(220 245 245 / 0.14); --rc-fill: rgb(220 245 245 / 0.06); } }
-  :root[data-theme="dark"] {
-    --rc-paper: oklch(0.22 0.035 220); --rc-surface: oklch(0.27 0.04 218); --rc-ink: oklch(0.95 0.015 195); --rc-ink-soft: oklch(0.8 0.025 200);
-    --rc-koi: oklch(0.74 0.15 52); --rc-koi-ink: oklch(0.8 0.13 55); --rc-line: rgb(220 245 245 / 0.14); --rc-fill: rgb(220 245 245 / 0.06); }
 
   /* the switch: a lily leaf drifting across a little channel of water, next to her three ripples */
   #rmode {
@@ -226,148 +217,109 @@
     font: 400 calc(22 / 1440 * var(--fw)) / 1 "Crimson Text", Georgia, serif; letter-spacing: 0; white-space: nowrap;
     text-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
   }
-  #rmode .track { width: 34px !important; height: 18px !important; }
-  #rmode .thumb { top: 2px !important; left: 2px !important; width: 14px !important; height: 14px !important; }
-  #rmode .thumb img { width: 13px !important; }
-  body.recruiter #rmode .thumb { translate: 16px 0 !important; }
-  body.recruiter #rmode { text-shadow: none; font: 400 17px / 1 "Crimson Text", Georgia, serif; }   /* --fw lives on the pond stage, not inside the sheet */
-  #rmode .track { position: relative; width: 46px; height: 26px; border-radius: 999px; background: rgb(233 251 249 / 0.18); transition: background 0.3s; }
-  #rmode .thumb { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: oklch(0.98 0.01 190);
+  #rmode .track { position: relative; width: 34px; height: 18px; border-radius: 999px; background: rgb(233 251 249 / 0.18); transition: background 0.3s; }
+  #rmode .thumb { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: oklch(0.98 0.01 190);
     display: grid; place-items: center; box-shadow: 0 1px 3px rgb(0 0 0 / 0.25); transition: translate 0.45s cubic-bezier(.3,.8,.2,1.1); }
-  #rmode .thumb img { width: 18px; height: auto; rotate: -14deg; }
-  body.recruiter #rmode { color: var(--rc-ink); }
-  body.recruiter #rmode .track { background: oklch(0.58 0.11 150); }   /* leaf green, not orange */
-  body.recruiter #rmode .thumb { translate: 20px 0; }
-  /* while recruiter mode is on, the switch moves into the sheet's own top bar */
+  #rmode .thumb img { width: 13px; height: auto; rotate: -14deg; }
+  /* inside the sheet: plain teal track, white thumb, no leaf */
+  body.recruiter #rmode { color: var(--rc-teal); text-shadow: none; font: 400 17px / 1 "Crimson Text", Georgia, serif; }   /* --fw lives on the pond stage, not inside the sheet */
+  body.recruiter #rmode .track { background: var(--rc-teal); }
+  body.recruiter #rmode .thumb { translate: 16px 0; background: var(--rc-white); box-shadow: none; }
+  body.recruiter #rmode .thumb img { display: none; }
   .rc-top #rmode { margin-left: auto; }
 
   #recruit { display: none; }
   body.recruiter { overflow: hidden; }
   body.recruiter #recruit {
     display: block; position: fixed; inset: 0; z-index: 40; overflow-y: auto; overscroll-behavior: contain;
-    background: var(--rc-paper); color: var(--rc-ink); font: 400 16px / 1.55 var(--rc-body);
+    background: var(--rc-white); color: var(--rc-teal); font: 400 16px / 1.55 var(--rc-body);
   }
   #recruit a { color: inherit; }
-  #recruit :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 6px; }
-  #recruit .rc-wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  #recruit :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 4px; }
+  #recruit .rc-wrap { max-width: 1080px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
 
-  .rc-top { position: sticky; top: 0; z-index: 2; background: var(--rc-paper); border-bottom: 1px solid var(--rc-line); }
-  .rc-top .rc-wrap { display: flex; align-items: center; gap: 12px; padding-block: calc(10px + env(safe-area-inset-top, 0px)) 10px; }
-  .rc-brand { display: flex; align-items: center; gap: 8px; border: 0; background: none; padding: 2px 4px; color: var(--rc-ink); cursor: pointer;
+  .rc-top { position: sticky; top: 0; z-index: 2; background: var(--rc-white); border-bottom: 1px solid var(--rc-line); }
+  .rc-top .rc-wrap { display: flex; align-items: center; gap: 12px; padding-block: calc(12px + env(safe-area-inset-top, 0px)) 12px; }
+  .rc-brand { display: flex; align-items: center; border: 0; background: none; padding: 2px 0; color: var(--rc-teal); cursor: pointer;
     font: 400 clamp(26px, 2.6vw, 34px) / 1 "Crimson Text", Georgia, serif; }
-  .rc-brand img { width: 34px; height: auto; }
-  .rc-nav { display: flex; gap: 18px; margin-left: 12px; font: 400 15px / 1 var(--font-ui); letter-spacing: 0.04em; }
-  .rc-nav a { text-decoration: none; color: var(--rc-ink-soft); display: inline-flex; align-items: center; gap: 6px; }
-  .rc-nav .rc-leaf { width: 22px; }
-  .rc-nav a:hover { color: var(--rc-ink); }
+  .rc-nav { display: flex; gap: 26px; margin-left: 20px; font: 400 15px / 1 var(--font-ui); letter-spacing: 0.04em; }
+  .rc-nav a { text-decoration: none; color: var(--rc-soft); }
+  .rc-nav a:hover { color: var(--rc-teal); text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
 
-  .rc-hero { position: relative; overflow: hidden; color: var(--ink); background: var(--pond) url(pond.jpg) center 40% / cover; }
-  .rc-hero .rc-wrap { position: relative; padding-block: 44px 46px; display: grid; gap: 18px; }
+  /* hero: flat teal, white words */
+  .rc-hero { background: var(--rc-teal); color: var(--rc-white); }
+  .rc-hero .rc-wrap { padding-block: 56px 52px; display: grid; gap: 20px; }
   .rc-name { display: inline-block; aspect-ratio: 210 / 80; background: currentColor;
     -webkit-mask: url(name-lettering.svg) center / contain no-repeat; mask: url(name-lettering.svg) center / contain no-repeat; }
   .rc-brand .rc-name { height: 1.15em; }
-  .rc-hero h1 .rc-name { height: clamp(110px, 15vw, 210px); filter: drop-shadow(0 2px 6px rgb(0 40 50 / 0.35));
-    background: linear-gradient(100deg in oklch, var(--ink) 35%, rgb(255 255 255) 50%, var(--ink) 65%) 0 0 / 300% 100% no-repeat; background-color: var(--ink);
-    animation: rc-sheen 7s ease-in-out 1.2s infinite; }
-  .rc-hero h1 { margin: 0; font: 400 clamp(64px, 9vw, 120px) / 0.95 "Crimson Text", Georgia, serif; letter-spacing: 0; text-shadow: 0 2px 6px rgb(0 40 50 / 0.35); }
-  /* her name shimmer: a slow pale sheen that crosses the letters now and then */
-  .rc-shimmer { position: relative; display: inline-block; }
-  .rc-shimmer::after {
-    content: attr(data-text); position: absolute; inset: 0; color: transparent; pointer-events: none; text-shadow: none;
-    background: linear-gradient(100deg in oklch, transparent 35%, rgb(255 255 255 / 0.85) 50%, transparent 65%) 0 0 / 300% 100% no-repeat;
-    -webkit-background-clip: text; background-clip: text; animation: rc-sheen 7s ease-in-out 1.2s infinite;
-  }
-  @keyframes rc-sheen { 0% { background-position: 100% 0; } 30%, 100% { background-position: 0% 0; } }
-  .rc-lede { margin: 0; max-width: 36ch; font: 500 clamp(19px, 2.1vw, 25px) / 1.5 var(--rc-lede); text-wrap: balance; text-shadow: 0 1px 3px rgb(0 40 50 / 0.45); }
-  .rc-koi { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  @media (max-width: 760px) { .rc-koi { opacity: 0.45; } }   /* on a phone they pass under the words, so they swim softer */
-  .rc-hero .rc-wrap { z-index: 1; }
-  .rc-resting { position: absolute; right: -40px; bottom: -40px; width: clamp(220px, 34vw, 460px); rotate: -16deg; pointer-events: none;
-    filter: drop-shadow(0 16px 12px rgb(0 40 50 / 0.35)); animation: rc-sway 6s ease-in-out infinite; transform-origin: 70% 50%; }
-  @keyframes rc-sway { 50% { rotate: -11deg; translate: -6px 4px; } }
+  .rc-hero h1 { margin: 0; line-height: 0; }
+  .rc-hero h1 .rc-name { height: clamp(100px, 13vw, 180px); }
+  .rc-lede { margin: 0; max-width: 40ch; font: 500 clamp(19px, 2vw, 24px) / 1.5 var(--rc-lede); text-wrap: balance; }
 
-  .rc-actions { display: flex; flex-wrap: wrap; gap: 26px; margin-top: 4px; }
-  /* buttons are words with her calendar leaf, like the pond menu: no pills, no orange (Lauren, Nov 27) */
+  /* links and buttons are just underlined words */
+  .rc-actions { display: flex; flex-wrap: wrap; gap: 28px; margin-top: 4px; }
   #recruit .rc-btn {
-    display: inline-flex; align-items: center; gap: 8px; text-decoration: none; cursor: pointer; border: 0; background: none; color: inherit;
-    padding: 4px 2px; font: 400 21px / 1.1 "Crimson Text", Georgia, serif; letter-spacing: 0;
+    display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: 0; background: none; color: inherit; padding: 4px 0;
+    font: 400 20px / 1.1 "Crimson Text", Georgia, serif; letter-spacing: 0;
+    text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; text-decoration-color: color-mix(in oklch, currentColor 45%, transparent);
   }
-  .rc-hero .rc-btn, .rc-contact .rc-btn { text-shadow: 0 1px 3px rgb(0 30 40 / 0.45); }
-  .rc-leaf { flex: none; display: inline-block; width: 1.25em; aspect-ratio: 175 / 112; background: url(leaf-dark.svg) center / contain no-repeat;
-    filter: drop-shadow(0 1px 1px rgb(0 30 30 / 0.3)); transition: rotate 0.5s cubic-bezier(.2,.7,.2,1); }
-  #recruit a:hover > .rc-leaf, #recruit button:hover > .rc-leaf { rotate: -12deg; }
-  .rc-actions .rc-btn:first-child .rc-leaf { background-image: url(leaf-6.png); }
-  #recruit .rc-btn:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
-  .rc-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1px; background: var(--rc-line); border: 1px solid var(--rc-line); border-radius: var(--rc-r); overflow: hidden; margin: 28px 0 0; }
-  .rc-facts div { background: var(--rc-surface); padding: 14px 16px; min-width: 0; }
-  .rc-facts dt, .rc-row dt, .rc-skills h3 { font: 400 14px / 1.2 var(--font-ui); letter-spacing: 0.05em; color: var(--rc-ink-soft); margin-bottom: 4px; }
+  #recruit .rc-btn:hover { text-decoration-color: currentColor; }
+
+  .rc-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 18px 28px; margin: 0; padding-block: 28px; border-bottom: 1px solid var(--rc-line); }
+  .rc-facts div { min-width: 0; }
+  .rc-facts dt, .rc-row dt, .rc-skills h3 { font: 400 14px / 1.2 var(--font-ui); letter-spacing: 0.05em; color: var(--rc-soft); margin: 0 0 4px; }
   .rc-facts dd { margin: 0; font-weight: 600; font-size: 15px; line-height: 1.35; }
 
-  #recruit section.rc-block { padding-block: 44px 8px; scroll-margin-top: 70px; }
+  #recruit section.rc-block { padding-block: 56px 8px; scroll-margin-top: 70px; }
   .rc-bhead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
-  .rc-bhead h2 { margin: 0; font: 400 clamp(40px, 5vw, 56px) / 1 "Crimson Text", Georgia, serif; color: var(--rc-ink); }
-  .rc-bhead p { margin: 0; color: var(--rc-ink-soft); font-size: 14px; }
+  .rc-bhead h2 { margin: 0; font: 400 clamp(40px, 5vw, 56px) / 1 "Crimson Text", Georgia, serif; color: var(--rc-teal); }
+  .rc-bhead p { margin: 0; color: var(--rc-soft); font-size: 14px; }
 
-  /* work rows: picture, what it is, then the facts a recruiter scans for */
-  .rc-work { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-  .rc-row { display: grid; grid-template-columns: 220px minmax(0, 1fr) 210px; gap: 20px; align-items: start;
-    background: var(--rc-surface); border: 1px solid var(--rc-line); border-radius: var(--rc-r); padding: 12px; }
-  .rc-pic { width: 100%; aspect-ratio: 16 / 11; border-radius: calc(var(--rc-r) - 12px + 2px); overflow: hidden; background: var(--rc-fill); }
+  /* work rows: the picture leads, then what it is, then the facts a recruiter scans for. No boxes, just a hairline between rows */
+  .rc-work { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rc-line); }
+  .rc-row { display: grid; grid-template-columns: 320px minmax(0, 1fr) 190px; gap: 28px; align-items: start; padding-block: 28px; border-bottom: 1px solid var(--rc-line); }
+  .rc-pic { width: 100%; aspect-ratio: 16 / 11; border-radius: 4px; overflow: hidden; }
   .rc-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .rc-pic.empty { display: grid; place-items: center; background: var(--pond) url(pond.jpg) center / cover; }
-  .rc-pic.empty img { width: 46%; height: auto; object-fit: contain; }
-  .rc-txt { padding-top: 4px; min-width: 0; }
-  .rc-row h3 { margin: 0 0 6px; font: 300 clamp(32px, 3.2vw, 42px) / 1.05 "Apple Garamond Light", "Apple Garamond", "Cormorant Garamond", Garamond, serif; letter-spacing: 0; color: var(--rc-ink); }   /* her Figma titles: Apple Garamond Light; free Cormorant Garamond Light everywhere else */
+  .rc-txt { min-width: 0; }
+  .rc-row h3 { margin: 0 0 8px; font: 300 clamp(32px, 3.2vw, 42px) / 1.05 "Apple Garamond Light", "Apple Garamond", "Cormorant Garamond", Garamond, serif; letter-spacing: 0; color: var(--rc-teal); }   /* her Figma titles: Apple Garamond Light; free Cormorant Garamond Light everywhere else */
   .rc-what { margin: 0 0 8px; font: 500 16px / 1.45 var(--rc-lede); }
-  .rc-did { margin: 0; color: var(--rc-ink-soft); font-size: 14.5px; }
-  .rc-more { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; font-weight: 600; font-size: 14px; color: var(--rc-koi-ink) !important; text-decoration: none; }
-  .rc-more svg { width: 14px; height: 14px; stroke: currentColor; stroke-width: 2.2; fill: none; stroke-linecap: round; transition: translate 0.2s; }
-  .rc-more:hover svg { translate: 3px 0; }
-  .rc-row dl { margin: 0; padding: 4px 4px 0 16px; border-left: 1px solid var(--rc-line); display: grid; gap: 8px; font-size: 14px; }
+  .rc-did { margin: 0; color: var(--rc-soft); font-size: 14.5px; }
+  .rc-more { display: inline-block; margin-top: 12px; font-weight: 600; font-size: 14px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .rc-more svg { display: none; }
+  .rc-row dl { margin: 0; display: grid; gap: 10px; font-size: 14px; }
   .rc-row dd { margin: 0; font-weight: 600; line-height: 1.35; }
-  .rc-flag { display: inline-block; font: 600 12px / 1 var(--rc-body); padding: 5px 9px; border-radius: 999px; background: var(--rc-fill); color: var(--rc-koi-ink); margin-bottom: 8px; }
 
   .rc-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rc-line); }
   .rc-list li { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 18px; padding: 14px 0; border-bottom: 1px solid var(--rc-line); }
-  .rc-when { color: var(--rc-ink-soft); font-size: 14px; font-variant-numeric: tabular-nums; padding-top: 2px; }
+  .rc-when { color: var(--rc-soft); font-size: 14px; font-variant-numeric: tabular-nums; padding-top: 2px; }
   .rc-list b { display: block; font-size: 16px; }
-  .rc-list span:not(.rc-when) { color: var(--rc-ink-soft); font-size: 14.5px; display: block; }
+  .rc-list span:not(.rc-when) { color: var(--rc-soft); font-size: 14.5px; display: block; }
 
-  .rc-skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-  .rc-skills div { background: var(--rc-surface); border: 1px solid var(--rc-line); border-radius: var(--rc-r); padding: 14px 16px; }
+  .rc-skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px 28px; border-top: 1px solid var(--rc-line); padding-top: 16px; }
   .rc-skills p { margin: 0; font-size: 15px; }
 
-  .rc-art { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 10px; scroll-snap-type: x mandatory;
-    -webkit-mask: linear-gradient(90deg, transparent, black 6% 94%, transparent); mask: linear-gradient(90deg, transparent, black 6% 94%, transparent); }
+  .rc-art { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 10px; scroll-snap-type: x mandatory; }
   .rc-art figure { flex: none; margin: 0; width: 180px; scroll-snap-align: start; }
-  .rc-art figure:first-child { margin-left: 24px; }
-  .rc-art figure:last-child { margin-right: 24px; }
-  .rc-art img { width: 100%; height: 220px; object-fit: cover; border-radius: 6px; display: block; }
-  .rc-art figcaption { font-size: 13px; color: var(--rc-ink-soft); margin-top: 6px; line-height: 1.4; }
+  .rc-art img { width: 100%; height: 220px; object-fit: cover; border-radius: 4px; display: block; }
+  .rc-art figcaption { font-size: 13px; color: var(--rc-soft); margin-top: 6px; line-height: 1.4; }
 
-  .rc-contact { margin-top: 48px; color: var(--ink); background: var(--pond) url(pond.jpg) center 70% / cover; scroll-margin-top: 60px; }
-  .rc-contact .rc-wrap { padding-block: 40px calc(40px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 14px; }
+  /* contact: the page closes on the same flat teal it opened with */
+  .rc-contact { margin-top: 64px; background: var(--rc-teal); color: var(--rc-white); scroll-margin-top: 60px; }
+  .rc-contact .rc-wrap { padding-block: 48px calc(48px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 14px; }
   .rc-contact h2 { margin: 0; font: 400 clamp(44px, 6vw, 72px) / 1 "Crimson Text", Georgia, serif; }
   .rc-contact p { margin: 0; font: 500 18px / 1.5 var(--rc-lede); }
-  .rc-copy { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 15px; }
-  .rc-copy code { font: 600 15px / 1 var(--rc-body); background: rgb(4 52 64 / 0.55); padding: 10px 12px; border-radius: 8px; user-select: all; }
-
-  /* the one thing still to fill in: dotted underline in koi orange */
-  .rc-fill { text-decoration: underline dotted var(--rc-koi) 2px; text-underline-offset: 4px; }
-  .rc-contact .rc-fill { text-decoration-color: oklch(0.82 0.13 60); }
-  .rc-legend { margin: 14px 0 0; font-size: 13px; color: var(--rc-ink-soft); }
+  .rc-copy { display: flex; align-items: baseline; gap: 22px; flex-wrap: wrap; font-size: 15px; }
+  .rc-copy code { font: 600 18px / 1 var(--rc-body); user-select: all; }
 
   @media (max-width: 860px) {
     .rc-nav { display: none; }
-    .rc-row { grid-template-columns: 150px minmax(0, 1fr); }
-    .rc-row dl { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--rc-line); padding: 10px 2px 0; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .rc-row { grid-template-columns: 200px minmax(0, 1fr); gap: 20px; }
+    .rc-row dl { grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
   @media (max-width: 560px) {
-    .rc-brand span { display: none; }
     .rc-row { grid-template-columns: minmax(0, 1fr); }
     .rc-row dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .rc-list li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
-    .rc-resting { opacity: 0.5; }
     #rmode .rc-lbl { display: none; }
   }
 
@@ -377,7 +329,6 @@
   @keyframes rc-ripple { from { clip-path: circle(0 at var(--rx, 90%) var(--ry, 4%)); } to { clip-path: circle(150vmax at var(--rx, 90%) var(--ry, 4%)); } }
   @media (prefers-reduced-motion: reduce) {
     ::view-transition-new(root) { animation: none; }
-    .rc-shimmer::after, .rc-resting { animation: none; }
     #rmode .thumb { transition: none; }
   }
 </style>
@@ -433,18 +384,17 @@
 </div>
 <main id="recruit" aria-label="Recruiter mode: Lauren Young, one-page summary">
   <header class="rc-top"><div class="rc-wrap" id="rctopbar">
-    <button class="rc-brand" type="button" id="rchome" aria-label="Lauren Young. Back to the pond"><img src="nav-icon.png" alt=""><span class="rc-name" aria-hidden="true"></span></button>
-    <nav class="rc-nav" aria-label="Sections"><a href="#rc-work"><span class="rc-leaf" aria-hidden="true"></span>work</a><a href="#rc-exp"><span class="rc-leaf" aria-hidden="true"></span>experience</a><a href="#rc-honors"><span class="rc-leaf" aria-hidden="true"></span>honors</a><a href="#rc-contact"><span class="rc-leaf" aria-hidden="true"></span>contact</a></nav>
+    <button class="rc-brand" type="button" id="rchome" aria-label="Lauren Young. Back to the pond"><span class="rc-name" aria-hidden="true"></span></button>
+    <nav class="rc-nav" aria-label="Sections"><a href="#rc-work">work</a><a href="#rc-exp">experience</a><a href="#rc-honors">honors</a><a href="#rc-contact">contact</a></nav>
   </div></header>
 
   <section class="rc-hero">
-    <canvas class="rc-koi" id="rckoi" aria-hidden="true"></canvas>
     <div class="rc-wrap">
       <h1><span class="rc-name" role="img" aria-label="Lauren Young"></span></h1>
       <p class="rc-lede">Designer and painter at USC's Iovine and Young Academy, focused on accessible, inclusive experiences. Grounded in fine art and hands-on work with adaptive athletes.</p>
       <div class="rc-actions">
-        <a class="rc-btn" href="rec/resume.png" target="_blank" rel="noopener"><span class="rc-leaf" aria-hidden="true"></span>view resume</a>
-        <a class="rc-btn" href="#rc-contact"><span class="rc-leaf" aria-hidden="true"></span>email me</a>
+        <a class="rc-btn" href="rec/resume.png" target="_blank" rel="noopener">view resume</a>
+        <a class="rc-btn" href="#rc-contact">email me</a>
       </div>
     </div>
   </section>
@@ -533,7 +483,7 @@
     </section>
 
     <section class="rc-block" id="rc-exp" aria-labelledby="rc-exph">
-      <div class="rc-bhead"><h2 id="rc-exph">experience</h2><a class="rc-btn" href="rec/resume.png" target="_blank" rel="noopener"><span class="rc-leaf" aria-hidden="true"></span>full resume</a></div>
+      <div class="rc-bhead"><h2 id="rc-exph">experience</h2><a class="rc-btn" href="rec/resume.png" target="_blank" rel="noopener">full resume</a></div>
       <ul class="rc-list">
         <li><span class="rc-when">Aug 2020 to now</span><div><b>Independent Artist and Designer</b><span>Built an award-winning 15-piece painting and sculpture portfolio examining digital oversaturation and technological change.</span></div></li>
         <li><span class="rc-when">Oct 2023 to Dec 2025</span><div><b>Volunteer Ski Instructor, Access Mammoth</b><span>Adapted lessons for each athlete, from first-time skiers to adaptive athletes with autism, spinal cord injuries and paralysis.</span></div></li>
@@ -586,8 +536,8 @@
     <div class="rc-wrap">
       <h2 id="rc-ch">say hello</h2>
       <p>I'm looking for <span>a summer 2027 design internship</span>, especially in accessible and inclusive design.</p>
-      <div class="rc-copy"><code id="rc-mail">ltyoung@usc.edu</code><button class="rc-btn" type="button" id="rc-copybtn"><span class="rc-leaf" aria-hidden="true"></span>copy email</button><span id="rc-copied" role="status"></span></div>
-      <div class="rc-actions"><button class="rc-btn" type="button" id="rc-back"><span class="rc-leaf" aria-hidden="true"></span>back to the pond</button></div>
+      <div class="rc-copy"><code id="rc-mail">ltyoung@usc.edu</code><button class="rc-btn" type="button" id="rc-copybtn">copy email</button><span id="rc-copied" role="status"></span></div>
+      <div class="rc-actions"><button class="rc-btn" type="button" id="rc-back">back to the pond</button></div>
     </div>
   </section>
 </main>
@@ -1829,71 +1779,6 @@
   if (!location.hash) { try { start = localStorage.getItem('koi-mode') === 'recruiter'; } catch (e) {} }
   apply(start);
   addEventListener('hashchange', () => { if (location.hash === '#recruiter') apply(true); });
-})();
-</script>
-<script src="koi-swim.js?v=1"></script>
-<script>
-(() => {
-  // ---- recruiter hero: her two koi swim a loop on the water, exactly as on the rest of the site (shared koi-swim.js)
-  const cv = document.getElementById('rckoi'); if (!cv || !window.KoiSwim) return;
-  const gl = cv.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: true }); if (!gl) return;
-  const KS = window.KoiSwim, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, hero = cv.parentElement;
-  const vs = `attribute vec2 p; attribute vec2 uv; varying vec2 v; uniform vec2 res;
-    void main(){ v = uv; gl_Position = vec4(p.x / res.x * 2.0 - 1.0, 1.0 - p.y / res.y * 2.0, 0.0, 1.0); }`;
-  const fs = `precision mediump float; varying vec2 v; uniform sampler2D t; void main(){ gl_FragColor = texture2D(t, v); }`;
-  const sh = (ty, src) => { const o = gl.createShader(ty); gl.shaderSource(o, src); gl.compileShader(o); return o; };
-  const prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog); gl.useProgram(prog);
-  const aP = gl.getAttribLocation(prog, 'p'), aUV = gl.getAttribLocation(prog, 'uv'), uRes = gl.getUniformLocation(prog, 'res');
-  gl.uniform1i(gl.getUniformLocation(prog, 't'), 0);
-  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-  const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(KS.IDX), gl.STATIC_DRAW);
-  let W = 0, H = 0, dpr = 1, SC = 1, LOOP = null, loaded = false;
-  const KOI = KS.siteKoi('');
-  function fit() {
-    const r = hero.getBoundingClientRect(); if (!r.width) return false;
-    dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height;
-    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    SC = Math.max(0.3, Math.min(0.55, H / 900, W / 1700));
-    const m = Math.max(210 * SC, 50);                 // fins and tail stay inside the water
-    const narrow = W < 760, cx = narrow ? W / 2 : W * 0.77, rx = narrow ? W / 2 - m : W * 0.15;   // on wide screens they keep to the open water right of her words
-    LOOP = KS.superLoop(cx, H / 2, Math.max(rx, 160 * SC), Math.max(H / 2 - m, 120 * SC), 2 / 2.6);
-    KOI.forEach(k => { if (!k.ready) return; const f = (k.plan.u - (k.td[k.td.length - 1] - k.dist)) / k.plan.loop.P; KS.startTrack(k, LOOP, f * LOOP.P, SC); });
-    return true;
-  }
-  function potCanvas(img) { const c = document.createElement('canvas'); c.width = 2048; c.height = 2048; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, 2048, 2048); return c; }
-  function load() {
-    if (loaded) return; loaded = true;
-    KOI.forEach((o, i) => { const img = new Image(); img.onload = () => {
-      const k = KOI[i] = Object.assign(KS.rig(Object.assign(o, { texW: img.width, texH: img.height })), { ready: true });
-      k.uvb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, k.uvb); gl.bufferData(gl.ARRAY_BUFFER, k.uv, gl.STATIC_DRAW);
-      k.pb = gl.createBuffer(); k.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, k.tex);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, potCanvas(img)); gl.generateMipmap(gl.TEXTURE_2D);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      KS.startTrack(k, LOOP, k.lap0 * LOOP.P + LOOP.P * 0.37, SC);
-    }; img.src = o.src; });
-  }
-  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(fit, 150); });
-  let last = null, t = 0, sized = false;
-  function frame(now) {
-    requestAnimationFrame(frame);
-    if (!document.body.classList.contains('recruiter')) { last = null; sized = false; return; }   // only while the sheet is open
-    if (!sized) { if (!fit()) return; sized = true; load(); }
-    const dt = last === null ? 0 : Math.min(0.05, (now - last) / 1000); last = now;
-    const go = reduce ? 0 : dt; t += go;
-    gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.uniform2f(uRes, W, H);
-    for (const k of KOI) {
-      if (!k.ready) continue;
-      KS.pose(k, t, go, KOI.find(o => o !== k && o.ready));
-      gl.bindBuffer(gl.ARRAY_BUFFER, k.pb); gl.bufferData(gl.ARRAY_BUFFER, k.pos, gl.DYNAMIC_DRAW);
-      gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 2, gl.FLOAT, false, 0, 0);
-      gl.bindBuffer(gl.ARRAY_BUFFER, k.uvb); gl.enableVertexAttribArray(aUV); gl.vertexAttribPointer(aUV, 2, gl.FLOAT, false, 0, 0);
-      gl.bindTexture(gl.TEXTURE_2D, k.tex);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.drawElements(gl.TRIANGLES, KS.IDX.length, gl.UNSIGNED_SHORT, 0);
-    }
-  }
-  requestAnimationFrame(frame);
 })();
 </script>
 </body>
