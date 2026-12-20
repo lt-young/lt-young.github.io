@@ -565,7 +565,7 @@
 </main>
 <main aria-hidden="true"><div class="snap"></div><div class="snap"></div><div id="spacer"></div></main>
 
-<script src="koi-lit.js?v=1"></script>
+<script src="koi-lit.js?v=2"></script>
 <script>
 (() => {
   const W = 1440, H = 1024;
@@ -1408,7 +1408,7 @@
     if (camAnim || page !== 'works') return;
     retarget('worksPad', running);
     const quick = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    camAnim = { zoom: 4, dur: quick ? 0.05 : 0.85, t: 0, p0: WORKS_PAD, wait: false, href: 'works/', c0: [camX + 720 / camZ, cam + 512 / camZ] };
+    camAnim = { zoom: 4, dur: quick ? 0.05 : 0.85, t: 0, p0: WORKS_PAD, wait: false, href: 'my-works/', c0: [camX + 720 / camZ, cam + 512 / camZ] };
     dirty = true;
   });
   addEventListener('pageshow', e => { padVeil.style.opacity = '0'; if (e.persisted && camAnim && camAnim.href) { camAnim = null; retarget('works', false); dirty = true; } });   // back from the Works pond: settle on currently again      // the koi swim off to the right and the view follows them downstream to the art pond

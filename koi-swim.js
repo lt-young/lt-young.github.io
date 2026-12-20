@@ -108,7 +108,7 @@ window.KoiSwim = (() => {
       space = 1 - 0.6 * Math.tanh((lead - L.P / 2) / (L.P * 0.08));
     }
     k.space = k.space === undefined ? space : k.space + (space - k.space) * Math.min(1, dt * 1.2);
-    k.dist += k.speed * k.sc * k.space * dt; feed(k);
+    k.dist += k.speed * k.sc * k.space * (k.boost || 1) * dt; feed(k);   // boost: a page can hurry the koi along (my works: the dash between pools)
     const headD = k.dist, hp = trackAt(k, headD);
     const Lb = k.body, lam = 1.35 * Lb, w = 2 * Math.PI * k.freq * (0.75 + 0.25 * env);
     k.wphase = (k.wphase || 0) + w * dt;
