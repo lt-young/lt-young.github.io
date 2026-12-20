@@ -1144,7 +1144,7 @@
     k.uvb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, k.uvb); gl.bufferData(gl.ARRAY_BUFFER, uv, gl.STATIC_DRAW);
     k.pb = gl.createBuffer(); k.pos = new Float32Array(N * M * 2); k.rb = gl.createBuffer();
     k.tex = KoiLit.paintTex(gl, img, !k.custom);       // mipmapped: smooth when the koi shrink in the About section, no pixel shimmer
-    if (!k.custom) KoiLit.load(gl, k, k.src.replace('.png', '-pad'), 1, () => { dirty = true; });   // the light arrives a moment later and fades in; a visitor's own painted koi stays as painted
+    if (!k.custom) KoiLit.load(gl, k, k.src.replace('.png', '-pad'), 2, () => { dirty = true; });   // the light arrives a moment later and fades in; a visitor's own painted koi stays as painted
     startTrack(k, LOOPS[mode], k.lap0 * LOOPS[mode].P, mode === 'about' ? (k.aboutScale || 1) : 1);   // a deep link (#fine-art) starts them on that page
   }
 
@@ -1699,7 +1699,7 @@
     const rest = () => Object.keys(LAYER_SRC).filter(k => !FIRST.includes(k)).forEach(load);
     FIRST.forEach(load); if (later) rest(); }
   let loaded = 0;
-  KOI.forEach(k => { const img = new Image(); img.onload = () => { setup(k, img); if (++loaded === KOI.length) requestAnimationFrame(frame); }; img.src = k.custom || k.src.replace('.png', '-pad-2x.webp') + '?v=1'; });
+  KOI.forEach(k => { const img = new Image(); img.onload = () => { setup(k, img); if (++loaded === KOI.length) requestAnimationFrame(frame); }; img.src = k.custom || k.src.replace('.png', '-pad-2x.webp') + '?v=2'; });
 })();
 </script>
 

@@ -254,9 +254,9 @@ button.chip:focus-visible{outline:2px solid var(--koi);outline-offset:2px}
   // ================= koi: the same swim as Lauren's site (follow-the-leader body on a planned track, carp wave, beat and glide) =================
   const KSC = 1.1;
   const KOI = [
-    { src: '../koi-painted-pad-2x.webp?v=1', litSrc: '../koi-painted-pad', spine: [[172,505],[200,440],[250,375],[325,300],[412,244],[500,206],[560,186],[660,160],[780,138],[900,125]],
+    { src: '../koi-painted-pad-2x.webp?v=2', litSrc: '../koi-painted-pad', spine: [[172,505],[200,440],[250,375],[325,300],[412,244],[500,206],[560,186],[660,160],[780,138],[900,125]],
       body: 521, half: 285, bodyHalf: 85, phase0: 1.7, freq: 0.62, lane: 0 },
-    { src: '../koi-orange-pad-2x.webp?v=1', litSrc: '../koi-orange-pad', spine: [[712,112],[705,200],[678,285],[625,358],[552,410],[478,442],[405,462],[310,500],[210,540],[110,570]],
+    { src: '../koi-orange-pad-2x.webp?v=2', litSrc: '../koi-orange-pad', spine: [[712,112],[705,200],[678,285],[625,358],[552,410],[478,442],[405,462],[310,500],[210,540],[110,570]],
       body: 513, half: 235, bodyHalf: 78, phase0: 0.0, freq: 0.68, lane: 1 }
   ];
   const SWIM = 1.9, N = 56, M = 17;
@@ -410,7 +410,7 @@ button.chip:focus-visible{outline:2px solid var(--koi);outline-offset:2px}
     for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const q = add(k.rest[i], mul(k.nr[i], k.cols[j])); uv[(i * M + j) * 2] = q[0] / (img.width / 2); uv[(i * M + j) * 2 + 1] = q[1] / (img.height / 2); }   // her koi are crisp double-size paintings; the rig stays in the original px
     k.uvb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, k.uvb); gl.bufferData(gl.ARRAY_BUFFER, uv, gl.STATIC_DRAW);
     k.pb = gl.createBuffer(); k.pos = new Float32Array(N * M * 2); k.rb = gl.createBuffer();
-    k.tex = KoiLit.paintTex(gl, img, true); KoiLit.load(gl, k, k.litSrc, 1);     // the light arrives a moment later and fades in
+    k.tex = KoiLit.paintTex(gl, img, true); KoiLit.load(gl, k, k.litSrc, 2);     // the light arrives a moment later and fades in
     if (!k.tp) startLane(k, S.title[0] + S.title[2] * (k.lane ? 0.35 : 0.8));
     k.ready = true;
   }
