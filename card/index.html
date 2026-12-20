@@ -73,7 +73,7 @@
   <p class="copied" id="copied" aria-live="polite"></p>
 </main>
 
-<script src="../koi-swim.js?v=2"></script>
+<script src="../koi-swim.js?v=3"></script>
 <script src="../koi-lit.js?v=1"></script>
 <script>
 (() => {
@@ -130,7 +130,7 @@
     const k = KOI[i] = Object.assign(KS.rig(Object.assign(o, { texW: img.width / o.texScale, texH: img.height / o.texScale })), { ready: true });
     k.uvb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, k.uvb); gl.bufferData(gl.ARRAY_BUFFER, k.uv, gl.STATIC_DRAW);
     k.pb = gl.createBuffer(); k.rb = gl.createBuffer(); k.tex = KoiLit.paintTex(gl, img, !!o.litSrc);
-    if (o.litSrc) KoiLit.load(gl, k, o.litSrc, 1);        // the light arrives a moment later and fades in; a visitor's own painted koi stays as painted
+    if (o.litSrc) KoiLit.load(gl, k, o.litSrc, 2);        // the light arrives a moment later and fades in; a visitor's own painted koi stays as painted
     KS.startTrack(k, LOOP, k.lap0 * LOOP.P + LOOP.P * 0.37, SC);
   }; img.src = o.src; });
 

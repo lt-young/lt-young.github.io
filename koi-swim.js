@@ -155,9 +155,9 @@ window.KoiSwim = (() => {
   // litSrc: where the koi's light pictures live, for koi-lit.js. A visitor's own painted koi has none and stays as painted.
   function siteKoi(base) {
     const K = [
-      { src: base + 'koi-orange-pad-2x.webp?v=1', litSrc: base + 'koi-orange-pad', texScale: 2, spine: [[712,112],[705,200],[678,285],[625,358],[552,410],[478,442],[405,462],[310,500],[210,540],[110,570]],
+      { src: base + 'koi-orange-pad-2x.webp?v=2', litSrc: base + 'koi-orange-pad', texScale: 2, spine: [[712,112],[705,200],[678,285],[625,358],[552,410],[478,442],[405,462],[310,500],[210,540],[110,570]],
         body: 513, half: 235, bodyHalf: 78, phase0: 0.0, freq: 0.68, lap0: 0 },
-      { src: base + 'koi-painted-pad-2x.webp?v=1', litSrc: base + 'koi-painted-pad', texScale: 2, spine: [[172,505],[200,440],[250,375],[325,300],[412,244],[500,206],[560,186],[660,160],[780,138],[900,125]],
+      { src: base + 'koi-painted-pad-2x.webp?v=2', litSrc: base + 'koi-painted-pad', texScale: 2, spine: [[172,505],[200,440],[250,375],[325,300],[412,244],[500,206],[560,186],[660,160],[780,138],[900,125]],
         body: 521, half: 285, bodyHalf: 85, phase0: 1.7, freq: 0.62, lap0: 0.5 }
     ];
     try { const tex = localStorage.getItem('koi-paint-tex-v2');
