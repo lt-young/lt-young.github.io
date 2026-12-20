@@ -95,7 +95,7 @@ button.chip:focus-visible{outline:2px solid var(--koi);outline-offset:2px}
 <span class="chip soon" id="soon" style="opacity:0" aria-live="polite"></span>
 
 <script src="scenes.js?v=s3"></script>
-<script src="../koi-lit.js?v=1"></script>
+<script src="../koi-lit.js?v=2"></script>
 <script>
 (() => {
   const U = 260;                                  // current speed, world px per second
@@ -538,7 +538,8 @@ button.chip:focus-visible{outline:2px solid var(--koi);outline-offset:2px}
     try { history.pushState({ id: slug }, '', '#' + slug); } catch (e) {}
   }
   function goBack() {
-    if (id === 'works') { veil.style.transition = 'opacity .35s'; veil.style.opacity = 1; setTimeout(() => { location.href = '../#currently'; }, reduce ? 0 : 380); return; }
+    // the works index is now the pebble pond (my-works/); a case study here goes back to it
+    veil.style.transition = 'opacity .35s'; veil.style.opacity = 1; setTimeout(() => { location.href = id === 'works' ? '../#currently' : '../my-works/'; }, reduce ? 0 : 380); return;
     try { history.pushState({ id: 'works' }, '', location.pathname + location.search); } catch (e) {}
     crossTo('works', id);
   }
@@ -681,6 +682,7 @@ button.chip:focus-visible{outline:2px solid var(--koi);outline-offset:2px}
     } catch (er) { if (!frame.warned) { frame.warned = true; console.error(er); } }
   }
   resize();
+  if (!SCENES[location.hash.slice(1)] || location.hash === '#works') { location.replace('../my-works/'); return; }   // the old lily pad index retired: works/ alone opens the pebble pond
   { const h = location.hash.slice(1), first = SCENES[h] && h !== 'works' ? h : 'works';
     veil.style.transition = 'none'; veil.style.opacity = 1; anim = { kind: 'cross' };     // arriving from the dive on currently: start on the pad green
     Promise.all([loadImg(SCENES[first].img), loadImg(WATER)]).then(() => { anim = null; openScene(first, null); }); }

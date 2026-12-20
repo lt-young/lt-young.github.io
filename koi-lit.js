@@ -55,9 +55,11 @@ window.KoiLit = (() => {
     const srcs = ['-na.jpg', '-d0.jpg', '-d1.jpg', '-d2.jpg'].map(s => base + s + '?v=' + v), imgs = []; let left = srcs.length, bad = false;
     srcs.forEach((s, i) => { const im = new Image(); im.onerror = () => { bad = true; };
       im.onload = () => { imgs[i] = im; if (--left || bad) return;
-        k.lit = imgs.map(m => { const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, m);
+        // light maps go on a power-of-two canvas with mipmaps, so they stay smooth (no shimmer or pixel stepping) when the koi are drawn small
+        k.lit = imgs.map(m => { const c = document.createElement('canvas'); c.width = 2048; c.height = 1024; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(m, 0, 0, c.width, c.height);
+          const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D);
           [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(w => gl.texParameteri(gl.TEXTURE_2D, w, gl.CLAMP_TO_EDGE));
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); return tx; });
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); return tx; });
         k.litAt = null; if (done) done(k); };
       im.src = s; });
   }
