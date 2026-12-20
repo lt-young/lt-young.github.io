@@ -573,8 +573,8 @@
   ];
   // a visitor who painted a koi at /koi/ sees it swim here in place of the orange one (saved in their browser only).
   // The texture is her koi layers at 0.3 scale with a 100px margin, so this rig is her traced spine at 0.3.
-  try { const tex = localStorage.getItem('koi-paint-tex-v2');   // v2: only written once the body is really painted
-    if (tex && tex.startsWith('data:image/')) Object.assign(KOI[0], { custom: tex, body: 525, half: 228, bodyHalf: 80,
+  try { const tex3 = localStorage.getItem('koi-paint-tex-v3'), tex = tex3 || localStorage.getItem('koi-paint-tex-v2');   // only written once the body is really painted. v3: double size, lit by the paint koi's own light pictures; v2 (older visits): as painted
+    if (tex && tex.startsWith('data:image/')) Object.assign(KOI[0], { custom: tex, customLit: !!tex3, body: 525, half: 228, bodyHalf: 80,
       spine: [[2350,170],[2340,300],[2330,450],[2280,650],[2160,850],[2000,1000],[1800,1120],[1550,1210],[1250,1290],[950,1340],[600,1400],[250,1460],[20,1500]].map(([x, y]) => [x * 0.3, y * 0.3]) });
   } catch (e) {}
   const C = [720, 512], RX = 520, RY = 345;  // shared oval, both swim counter-clockwise on screen
@@ -1132,7 +1132,7 @@
   function setup(k, img) {
     // textures carry a 100px transparent margin; the mesh runs well past snout and tail so the soft shadow is never clipped
     const r = resample(k.spine.map(q => [q[0] + 100, q[1] + 100]), N, 120, 240);
-    k.half += 80; k.texScale = k.custom ? 1 : 2;   // her own two koi come as crisp double-size paintings; the rig stays in the original px
+    k.half += 80; k.texScale = k.custom && !k.customLit ? 1 : 2;   // her own two koi come as crisp double-size paintings; the rig stays in the original px
     k.rest = r.pts; k.L = r.L; k.s = r.pts.map((_, i) => r.L * i / (N - 1) - r.offset); // s = 0 at the snout
     k.nr = normals(k.rest, 4);
     k.cols = Array.from({ length: M }, (_, j) => -k.half + 2 * k.half * j / (M - 1));
@@ -1143,8 +1143,8 @@
     }
     k.uvb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, k.uvb); gl.bufferData(gl.ARRAY_BUFFER, uv, gl.STATIC_DRAW);
     k.pb = gl.createBuffer(); k.pos = new Float32Array(N * M * 2); k.rb = gl.createBuffer();
-    k.tex = KoiLit.paintTex(gl, img, !k.custom);       // mipmapped: smooth when the koi shrink in the About section, no pixel shimmer
-    if (!k.custom) KoiLit.load(gl, k, k.src.replace('.png', '-pad'), 2, () => { dirty = true; });   // the light arrives a moment later and fades in; a visitor's own painted koi stays as painted
+    k.tex = KoiLit.paintTex(gl, img, k.texScale === 2);       // mipmapped: smooth when the koi shrink in the About section, no pixel shimmer
+    if (k.texScale === 2) KoiLit.load(gl, k, k.custom ? 'koi/koi-paint-pad' : k.src.replace('.png', '-pad'), 2, () => { dirty = true; });   // the light arrives a moment later and fades in; a visitor's painted koi has its own light pictures
     startTrack(k, LOOPS[mode], k.lap0 * LOOPS[mode].P, mode === 'about' ? (k.aboutScale || 1) : 1);   // a deep link (#fine-art) starts them on that page
   }
 
