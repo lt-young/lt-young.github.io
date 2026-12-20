@@ -147,12 +147,15 @@
   function commit(S) { lay(pctx, S); sctx.clearRect(0, 0, PW, PH); }
 
   // ---------- the koi: her fins and whiskers, the white body with the paint clipped to it, her eyes on top
-  let live = null;
+  let live = null, baseC = null;
+  // her white body, a shade off pure white: full white burns out under the pond's light and takes the scales with it
+  function base() { if (baseC) return baseC; baseC = mk(PW, PH); const x = baseC.getContext('2d');
+    x.drawImage(L.mask, 0, 0, PW, PH); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#e9e6e0'; x.fillRect(0, 0, PW, PH); return baseC; }
   function compose(ctx, x, y, w, h) {
     bctx.globalCompositeOperation = 'copy'; bctx.drawImage(paint, 0, 0);
     if (live) lay(bctx, live);
     bctx.globalCompositeOperation = 'destination-in'; bctx.drawImage(L.mask, 0, 0, PW, PH);       // paint only lands on the body
-    bctx.globalCompositeOperation = 'destination-over'; bctx.drawImage(L.mask, 0, 0, PW, PH);     // the white body beneath it
+    bctx.globalCompositeOperation = 'destination-over'; bctx.drawImage(base(), 0, 0);              // the white body beneath it
     bctx.globalCompositeOperation = 'source-over';
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(L.structure, x, y, w, h); ctx.drawImage(body, x, y, w, h); ctx.drawImage(L.eyes, x, y, w, h);
@@ -261,7 +264,7 @@
   // the swimmer: the site's own swim and the same rig the main site gives a visitor's koi (her traced spine at 0.3, in the 100px margin)
   const SPINE = [[2350, 170], [2340, 300], [2330, 450], [2280, 650], [2160, 850], [2000, 1000], [1800, 1120], [1550, 1210], [1250, 1290], [950, 1340], [600, 1400], [250, 1460], [20, 1500]];
   const KOI = KS.rig({ spine: SPINE.map(([x, y]) => [x * 0.3 + 100, y * 0.3 + 100]), body: 525, half: 228, bodyHalf: 80, phase0: 0, freq: 0.68, texW: TW, texH: TH });
-  KL.load(gl, KOI, 'koi-paint-pad', 1);            // the light arrives a moment later and fades in
+  KL.load(gl, KOI, 'koi-paint-pad', 2);            // the light arrives a moment later and fades in
   const uvBuf = gl.createBuffer(), pBuf = gl.createBuffer(), rBuf = gl.createBuffer(), iBuf = gl.createBuffer(), qP = gl.createBuffer(), qUV = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, uvBuf); gl.bufferData(gl.ARRAY_BUFFER, KOI.uv, gl.STATIC_DRAW);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, iBuf); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(KS.IDX), gl.STATIC_DRAW);
