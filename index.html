@@ -51,7 +51,7 @@
   #padveil { position: fixed; inset: 0; background: oklch(0.38 0.11 150); opacity: 0; pointer-events: none; z-index: 50; }   /* the Works pad green the dive sinks into */
   .bar {
     position: absolute; right: 2%; bottom: 2.4%; z-index: 2;
-    display: flex; gap: 8px; align-items: center;
+    display: flex; gap: calc(18 / 1440 * var(--fw)); align-items: center;
   }
   button {
     font: 500 14px/1 var(--font-ui); letter-spacing: 0.04em; color: var(--ink); background: var(--chip);
@@ -211,7 +211,7 @@
     --rc-body: var(--sans);
   }
 
-  /* the switch: a lily leaf drifting across a little channel of water, next to her three ripples */
+  /* the switch: a lily leaf drifting across a little channel of water, bottom right beside "contact" */
   #rmode {
     display: flex; align-items: center; gap: 8px; padding: 4px 6px; border: 0; border-radius: 8px; background: none; cursor: pointer; color: var(--ink);
     font: 400 calc(22 / 1440 * var(--fw)) / 1 var(--sans); letter-spacing: 0; white-space: nowrap;
@@ -326,7 +326,7 @@
   /* switching: the new view opens like a ripple spreading from the switch */
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
   ::view-transition-new(root) { animation: rc-ripple 0.75s cubic-bezier(.5,0,.2,1) both; }
-  @keyframes rc-ripple { from { clip-path: circle(0 at var(--rx, 90%) var(--ry, 4%)); } to { clip-path: circle(150vmax at var(--rx, 90%) var(--ry, 4%)); } }
+  @keyframes rc-ripple { from { clip-path: circle(0 at var(--rx, 90%) var(--ry, 96%)); } to { clip-path: circle(150vmax at var(--rx, 90%) var(--ry, 96%)); } }
   @media (prefers-reduced-motion: reduce) {
     ::view-transition-new(root) { animation: none; }
     #rmode .thumb { transition: none; }
@@ -378,12 +378,12 @@
     </p>
     <div class="bar">
       <span class="note" id="note">scroll down</span>
+      <button id="rmode" type="button" role="switch" aria-checked="false" aria-label="Recruiter mode"><span class="rc-lbl">recruiter mode</span><span class="track" aria-hidden="true"><span class="thumb"><img src="leaf-0.png" alt=""></span></span></button>
       <a id="contact" href="card/">contact</a>
     </div>
     <button id="brand" type="button" aria-label="Lauren Young. Home"><img class="name" src="name-lettering.svg" alt=""></button>
     <nav class="menu" aria-label="Pages">
       <button id="back" type="button" hidden>move upstream</button>
-      <button id="rmode" type="button" role="switch" aria-checked="false" aria-label="Recruiter mode"><span class="rc-lbl">recruiter mode</span><span class="track" aria-hidden="true"><span class="thumb"><img src="leaf-0.png" alt=""></span></span></button>
       <button id="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menulist"><svg viewBox="0 0 32 24" width="34" height="26" aria-hidden="true"><path d="M3 6.5 C 7 4.2, 10 4.2, 13.5 6.2 S 20.5 8.6, 24 6.4 S 28 4.6, 29.5 5.6"/><path d="M4.5 12.4 C 8.5 10.4, 11.5 10.6, 15 12.4 S 21.5 14.4, 25 12.2 S 27.8 11, 28.5 11.6"/><path d="M3.5 18.2 C 7 16.2, 10.5 16.4, 14 18.2 S 20 20.2, 23 18.4"/></svg></button>
       <div id="menulist" hidden>
         <button type="button" data-go="landing" style="--i:0">home</button>
@@ -1800,7 +1800,7 @@
 (() => {
   // ================= RECRUITER MODE =================
   const body = document.body, sw = document.getElementById('rmode'), sheet = document.getElementById('recruit');
-  const pondSlot = document.getElementById('menu'), sheetBar = document.getElementById('rctopbar');
+  const pondSlot = document.getElementById('contact'), sheetBar = document.getElementById('rctopbar');
   let on = false;
   function apply(v) {
     on = v;
