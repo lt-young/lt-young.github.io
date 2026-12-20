@@ -17,7 +17,9 @@
     --ink-soft: rgb(233 251 249 / 0.72);
     --chip: rgb(4 60 72 / 0.55);
     --chip-line: rgb(233 251 249 / 0.22);
-    --font-ui: "Melodrame", "Shippori Mincho", Georgia, serif;   /* her small type: relationship of mélodrame */
+    --font-ui: var(--sans);
+    --sans: "Instrument Sans", "Helvetica Neue", Arial, sans-serif;   /* one sans family for every word; only her landing lettering and nav name stay drawn */
+    /* one type scale, in her 1440 frame: display 72 / title 48 / lead 32 / text 18 / small 14 */
     color-scheme: dark;
   }
   body { margin: 0; background: var(--pond); color: var(--ink); font-family: var(--font-ui); }
@@ -58,7 +60,7 @@
   button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
   .note { font-size: 16px; color: var(--ink-soft); }
   /* a quiet way to reach her from any page: "contact" in her script, bottom right, opens the contact card */
-  #contact { font: 400 calc(34 / 1440 * var(--fw)) / 1 "Crimson Text", Georgia, serif; color: var(--ink); text-decoration: none; padding: 4px 6px; border-radius: 6px;
+  #contact { font: 400 calc(34 / 1440 * var(--fw)) / 1 var(--sans); color: var(--ink); text-decoration: none; padding: 4px 6px; border-radius: 6px;
     text-shadow: 0 1px 2px rgb(0 40 50 / 0.55), 0 0 8px rgb(0 40 50 / 0.35); transition: color 0.2s; }
   #contact:hover { color: oklch(0.9 0.08 150); }
   #contact:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
@@ -80,7 +82,7 @@
   /* "move upstream" is written on the water like her page titles, with a little ripple under it */
   #back {
     border: 0; background: none; padding: 4px 6px 12px; border-radius: 6px; position: relative;
-    font: 400 calc(30 / 1440 * var(--fw)) / 1 "Crimson Text", Georgia, serif; letter-spacing: 0; color: var(--ink);
+    font: 400 calc(30 / 1440 * var(--fw)) / 1 var(--sans); letter-spacing: 0; color: var(--ink);
     text-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
   }
   #back[hidden] { display: none; }
@@ -106,7 +108,7 @@
   #menulist button {
     border: 0; background: none; padding: 0.2cqw 0.3cqw; border-radius: 6px; color: var(--ink); white-space: nowrap;
     display: flex; align-items: center; gap: 0.7cqw;
-    font: 400 calc(42 / 1440 * var(--fw)) / 1.2 "Crimson Text", Georgia, serif; letter-spacing: 0; text-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+    font: 400 calc(42 / 1440 * var(--fw)) / 1.2 var(--sans); letter-spacing: 0; text-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
     animation: drift-in 0.5s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 55ms);
   }
   #menulist button::before {
@@ -137,7 +139,7 @@
     /* no box: just words on the water, with a soft patch of deeper water behind them so they read over anything */
     background: radial-gradient(ellipse closest-side at 45% 50%, rgb(2 40 50 / 0.34), rgb(2 40 50 / 0.16) 60%, rgb(2 40 50 / 0) 100%);
     color: var(--ink); text-shadow: 0 1px 3px rgb(0 0 0 / 0.4);
-    font: 400 max(16px, calc(19 / 1440 * var(--fw))) / 1.3 "Crimson Text", Georgia, serif; letter-spacing: 0.01em; transition: opacity 0.25s ease, translate 0.3s cubic-bezier(.2,.7,.2,1); }
+    font: 400 max(16px, calc(19 / 1440 * var(--fw))) / 1.3 var(--sans); letter-spacing: 0.01em; transition: opacity 0.25s ease, translate 0.3s cubic-bezier(.2,.7,.2,1); }
   #tip.off { opacity: 0; translate: 0 8px; }
   #tip svg { flex: none; width: 26px; height: 26px; overflow: visible; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.4)); }
   #tip svg path, #tip svg rect { fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
@@ -169,7 +171,7 @@
     position: absolute; inset: 0; z-index: 3; overflow: hidden; color: #fff;
     background: rgb(3 44 54 / calc(0.32 * var(--p, 0)));
     -webkit-backdrop-filter: blur(calc(16px * var(--p, 0))); backdrop-filter: blur(calc(16px * var(--p, 0)));   /* the pond stays, softly out of focus */
-    font-family: "Crimson Text", Georgia, serif;   /* the reading text stays a calm upright serif */
+    font-family: var(--sans);   /* the reading text stays a calm upright serif */
   }
   .detail[hidden] { display: none; }
   .detail h2 { position: absolute; left: calc(120 / 1440 * 100%); top: calc(70 / 1024 * 100%); margin: 0; width: 80%;   /* the piece's name, written in Astoria */
@@ -192,7 +194,7 @@
   .detail img { position: absolute; display: block; object-fit: cover; box-shadow: 0 calc(10 / 1440 * 100cqw) calc(30 / 1440 * 100cqw) rgb(0 20 10 / 0.35); }
   .detail .shut {
     position: absolute; left: calc(120 / 1440 * 100%); bottom: 2.4%; border: 0; background: none; padding: 8px 4px; border-radius: 6px;
-    font: 400 calc(44 / 1440 * 100cqw) / 1 "Crimson Text", Georgia, serif; color: var(--ink); text-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+    font: 400 calc(44 / 1440 * 100cqw) / 1 var(--sans); color: var(--ink); text-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
   }
   .detail .shut::before { content: "\2190"; margin-right: 8px; font: 400 0.7em/1 var(--font-ui); vertical-align: 0.15em; }
   /* ================= RECRUITER MODE =================
@@ -205,14 +207,14 @@
     --rc-white: #fff;
     --rc-soft: rgb(10 111 128 / 0.78);        /* teal, a little lighter, for secondary words */
     --rc-line: rgb(10 111 128 / 0.22);
-    --rc-lede: "Shippori Mincho", "Hiragino Mincho ProN", Georgia, serif;
-    --rc-body: "Helvetica Neue", Arial, sans-serif;
+    --rc-lede: var(--sans);
+    --rc-body: var(--sans);
   }
 
   /* the switch: a lily leaf drifting across a little channel of water, next to her three ripples */
   #rmode {
     display: flex; align-items: center; gap: 8px; padding: 4px 6px; border: 0; border-radius: 8px; background: none; cursor: pointer; color: var(--ink);
-    font: 400 calc(22 / 1440 * var(--fw)) / 1 "Crimson Text", Georgia, serif; letter-spacing: 0; white-space: nowrap;
+    font: 400 calc(22 / 1440 * var(--fw)) / 1 var(--sans); letter-spacing: 0; white-space: nowrap;
     text-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
   }
   #rmode .track { position: relative; width: 34px; height: 18px; border-radius: 999px; background: rgb(233 251 249 / 0.18); transition: background 0.3s; }
@@ -220,7 +222,7 @@
     display: grid; place-items: center; box-shadow: 0 1px 3px rgb(0 0 0 / 0.25); transition: translate 0.45s cubic-bezier(.3,.8,.2,1.1); }
   #rmode .thumb img { width: 13px; height: auto; rotate: -14deg; }
   /* inside the sheet: plain teal track, white thumb, no leaf */
-  body.recruiter #rmode { color: var(--rc-teal); text-shadow: none; font: 400 17px / 1 "Crimson Text", Georgia, serif; }   /* --fw lives on the pond stage, not inside the sheet */
+  body.recruiter #rmode { color: var(--rc-teal); text-shadow: none; font: 400 17px / 1 var(--sans); }   /* --fw lives on the pond stage, not inside the sheet */
   body.recruiter #rmode .track { background: var(--rc-teal); }
   body.recruiter #rmode .thumb { translate: 16px 0; background: var(--rc-white); box-shadow: none; }
   body.recruiter #rmode .thumb img { display: none; }
@@ -239,7 +241,7 @@
   .rc-top { position: sticky; top: 0; z-index: 2; background: var(--rc-white); border-bottom: 1px solid var(--rc-line); }
   .rc-top .rc-wrap { display: flex; align-items: center; gap: 12px; padding-block: calc(12px + env(safe-area-inset-top, 0px)) 12px; }
   .rc-brand { display: flex; align-items: center; border: 0; background: none; padding: 2px 0; color: var(--rc-teal); cursor: pointer;
-    font: 400 clamp(26px, 2.6vw, 34px) / 1 "Crimson Text", Georgia, serif; }
+    font: 400 clamp(26px, 2.6vw, 34px) / 1 var(--sans); }
   .rc-nav { display: flex; gap: 26px; margin-left: 20px; font: 400 15px / 1 var(--font-ui); letter-spacing: 0.04em; }
   .rc-nav a { text-decoration: none; color: var(--rc-soft); }
   .rc-nav a:hover { color: var(--rc-teal); text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1px; }
@@ -258,7 +260,7 @@
   .rc-actions { display: flex; flex-wrap: wrap; gap: 28px; margin-top: 4px; }
   #recruit .rc-btn {
     display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: 0; background: none; color: inherit; padding: 4px 0;
-    font: 400 20px / 1.1 "Crimson Text", Georgia, serif; letter-spacing: 0;
+    font: 400 20px / 1.1 var(--sans); letter-spacing: 0;
     text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; text-decoration-color: color-mix(in oklch, currentColor 45%, transparent);
   }
   #recruit .rc-btn:hover { text-decoration-color: currentColor; }
@@ -270,7 +272,7 @@
 
   #recruit section.rc-block { padding-block: 56px 8px; scroll-margin-top: 70px; }
   .rc-bhead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
-  .rc-bhead h2 { margin: 0; font: 400 clamp(40px, 5vw, 56px) / 1 "Crimson Text", Georgia, serif; color: var(--rc-teal); }
+  .rc-bhead h2 { margin: 0; font: 400 clamp(40px, 5vw, 56px) / 1 var(--sans); color: var(--rc-teal); }
   .rc-bhead p { margin: 0; color: var(--rc-soft); font-size: 14px; }
 
   /* work rows: the picture leads, then what it is, then the facts a recruiter scans for. No boxes, just a hairline between rows */
@@ -279,7 +281,7 @@
   .rc-pic { width: 100%; aspect-ratio: 16 / 11; border-radius: 4px; overflow: hidden; }
   .rc-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .rc-txt { min-width: 0; }
-  .rc-row h3 { margin: 0 0 8px; font: 300 clamp(32px, 3.2vw, 42px) / 1.05 "Apple Garamond Light", "Apple Garamond", "Cormorant Garamond", Garamond, serif; letter-spacing: 0; color: var(--rc-teal); }   /* her Figma titles: Apple Garamond Light; free Cormorant Garamond Light everywhere else */
+  .rc-row h3 { margin: 0 0 8px; font: 300 clamp(32px, 3.2vw, 42px) / 1.05 var(--sans); letter-spacing: 0; color: var(--rc-teal); }   /* her Figma titles: Apple Garamond Light; free Cormorant Garamond Light everywhere else */
   .rc-what { margin: 0 0 8px; font: 500 16px / 1.45 var(--rc-lede); }
   .rc-did { margin: 0; color: var(--rc-soft); font-size: 14.5px; }
   .rc-more { display: inline-block; margin-top: 12px; font-weight: 600; font-size: 14px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
@@ -304,7 +306,7 @@
   /* contact: the page closes on the same flat teal it opened with */
   .rc-contact { margin-top: 64px; background: var(--rc-teal); color: var(--rc-white); scroll-margin-top: 60px; }
   .rc-contact .rc-wrap { padding-block: 48px calc(48px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 14px; }
-  .rc-contact h2 { margin: 0; font: 400 clamp(44px, 6vw, 72px) / 1 "Crimson Text", Georgia, serif; }
+  .rc-contact h2 { margin: 0; font: 400 clamp(44px, 6vw, 72px) / 1 var(--sans); }
   .rc-contact p { margin: 0; font: 500 18px / 1.5 var(--rc-lede); }
   .rc-copy { display: flex; align-items: baseline; gap: 22px; flex-wrap: wrap; font-size: 15px; }
   .rc-copy code { font: 600 18px / 1 var(--rc-body); user-select: all; }
@@ -329,8 +331,30 @@
     ::view-transition-new(root) { animation: none; }
     #rmode .thumb { transition: none; }
   }
+
+  /* ===== one sans type scale, applied (defined where --fw lives) ===== */
+  .stage, body.recruiter {
+    --t-display: calc(72 / 1440 * var(--fw)); --t-title: calc(48 / 1440 * var(--fw)); --t-lead: calc(32 / 1440 * var(--fw));
+    --t-link: max(15px, calc(18 / 1440 * var(--fw))); --t-small: max(13px, calc(14 / 1440 * var(--fw)));
+  }
+  #contact, #back, #rmode, .detail .shut { font: 500 var(--t-link) / 1 var(--sans); letter-spacing: 0.01em; }
+  #back { padding-bottom: 6px; }
+  #menulist button { font: 500 var(--t-lead) / 1.2 var(--sans); letter-spacing: -0.015em; }
+  #menulist #play, button { font-family: var(--sans); }
+  #menulist #play { font: 400 var(--t-small) / 1.4 var(--sans); letter-spacing: 0.02em; }
+  #tip { font: 400 var(--t-link) / 1.35 var(--sans); letter-spacing: 0.005em; }
+  .tilelink span { font: 500 var(--t-small) / 1.2 var(--sans); letter-spacing: 0.01em; font-size: calc(14 / 1440 * 100cqw); }
+  .detail h2 { font: 500 calc(72 / 1440 * 100cqw) / 1.05 var(--sans); letter-spacing: -0.025em; }
+  .detail .info { font-size: calc(18 / 1440 * 100cqw); line-height: 1.55; }
+  .detail dl, .detail h3 { font-size: calc(18 / 1440 * 100cqw); }
+  .detail dt, .detail h3 { font-weight: 600; }
+  body.recruiter #rmode { font: 500 15px / 1 var(--sans); }
+  .rc-bhead h2, .rc-contact h2 { font-weight: 500 !important; letter-spacing: -0.025em; }
+  .rc-row h3 { font-weight: 500 !important; letter-spacing: -0.02em; }
+  .rc-lede { font-weight: 400 !important; letter-spacing: -0.01em; }
+  .rc-nav, .rc-facts dt, .rc-row dt, .rc-skills h3 { font-family: var(--sans) !important; font-style: normal; }
 </style>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300&family=Crimson+Text:wght@400;600&family=Shippori+Mincho:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap">
 
 </head>
 <body>
@@ -1690,8 +1714,8 @@
     requestAnimationFrame(frame);
   }
   const LAYER_SRC = { base: 'water-base.webp?v=6', letter: 'lettering.webp?v=2', texture: 'water-texture.webp?v=3', lines: 'water-lines.webp?v=3',
-    aboutWater: 'about-water.webp?v=4', photo: 'about-photo.webp?v=9', aboutText: 'about-text.webp?v=8', aboutStep0: 'about-step-0.webp?v=2', aboutStep1: 'about-step-1.webp?v=2', aboutStep2: 'about-step-2.webp?v=2', aboutStep3: 'about-step-3.webp?v=4',
-    worksWater: 'works-water.webp?v=3', worksTop: 'works-top.webp?v=9', artWater: 'art-water-land.jpg?v=1', artTop: 'art-top-float.webp?v=4' };
+    aboutWater: 'about-water.webp?v=4', photo: 'about-photo.webp?v=9', aboutText: 'about-text.webp?v=8', aboutStep0: 'about-step-0.webp?v=s1', aboutStep1: 'about-step-1.webp?v=s1', aboutStep2: 'about-step-2.webp?v=s1', aboutStep3: 'about-step-3.webp?v=s1',
+    worksWater: 'works-water.webp?v=3', worksTop: 'works-top.webp?v=9', artWater: 'art-water-land.jpg?v=1', artTop: 'art-top-float.webp?v=s2' };
   // the landing's own water and lettering come first; the later pages' pictures follow once those are in (all at once when you arrive on a later page)
   { const FIRST = ['base', 'letter', 'texture', 'lines'], later = !!location.hash && location.hash !== '#';
     let left = FIRST.length;
