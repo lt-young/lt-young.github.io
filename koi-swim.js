@@ -160,8 +160,8 @@ window.KoiSwim = (() => {
       { src: base + 'koi-painted-pad-2x.webp?v=2', litSrc: base + 'koi-painted-pad', texScale: 2, spine: [[172,505],[200,440],[250,375],[325,300],[412,244],[500,206],[560,186],[660,160],[780,138],[900,125]],
         body: 521, half: 285, bodyHalf: 85, phase0: 1.7, freq: 0.62, lap0: 0.5 }
     ];
-    try { const tex = localStorage.getItem('koi-paint-tex-v2');
-      if (tex && tex.startsWith('data:image/')) Object.assign(K[0], { src: tex, litSrc: null, texScale: 1, body: 525, half: 228, bodyHalf: 80,
+    try { const tex3 = localStorage.getItem('koi-paint-tex-v3'), tex = tex3 || localStorage.getItem('koi-paint-tex-v2');   // v3: double size and lit by the paint koi's own light pictures; v2 (older visits): as painted
+      if (tex && tex.startsWith('data:image/')) Object.assign(K[0], { src: tex, litSrc: tex3 ? base + 'koi/koi-paint-pad' : null, texScale: tex3 ? 2 : 1, body: 525, half: 228, bodyHalf: 80,
         spine: [[2350,170],[2340,300],[2330,450],[2280,650],[2160,850],[2000,1000],[1800,1120],[1550,1210],[1250,1290],[950,1340],[600,1400],[250,1460],[20,1500]].map(([x, y]) => [x * 0.3, y * 0.3]) });
     } catch (e) {}
     K.forEach(k => { k.spine = k.spine.map(q => [q[0] + 100, q[1] + 100]); });   // the textures carry a 100px margin
