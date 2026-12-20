@@ -208,7 +208,7 @@ addEventListener('keydown', e => {
   if (['ArrowUp', 'PageUp', 'ArrowLeft'].includes(e.key)) { e.preventDefault(); step(-1); }
 });
 function note(tx) { soon.textContent = tx; soon.style.opacity = 1; clearTimeout(note.t); note.t = setTimeout(() => soon.style.opacity = 0, 2200); }
-document.getElementById('next').addEventListener('click', () => { location.href = '../../works/#scibat'; });
+document.getElementById('next').addEventListener('click', () => { location.href = '../scibat/'; });
 document.getElementById('back').addEventListener('click', () => { location.href = '../'; });
 
 /* ---------- lily pads ride the water ---------- */

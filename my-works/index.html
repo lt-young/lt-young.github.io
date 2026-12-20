@@ -69,14 +69,7 @@ h1,h2{margin:0;font-family:Astoria,cursive;font-weight:400;line-height:0.95}
   <section class="ch" data-scene="idxA" aria-label="My works"><h2 class="ttl" style="left:225px;top:40px">my works</h2></section>
   <section class="ch" data-scene="idxB" aria-label="My works"><h2 class="ttl" style="left:70px;top:36px">my works</h2></section>
   <section class="ch" data-scene="idxC" aria-label="My works"><h2 class="ttl wet" style="left:720px;top:465px;transform:translate(-50%,-55%);font-size:58px;white-space:nowrap">my works</h2></section>
-  <section class="ch" data-scene="case" aria-label="Coddi">
-    <div class="words" style="left:640px;top:286px;width:330px">
-      <h1 style="font-size:112px">Coddi</h1>
-      <p class="lab">instagram carousel · marketing · 2026</p>
-      <p style="margin:14px 0 0">Coddi is an app for planning trips with your friend group. I joined to help with marketing. My first project was a six post carousel that follows one group chat planning a trip to Lisbon.</p>
-    </div>
-    <img class="w" src="img/post-1.jpg" alt="Post 1: has your trip ever made it out of the group chat?" style="left:1010px;top:210px;height:480px">
-  </section>
+  <section class="ch" data-scene="case" aria-label="Case study"></section>
 </main>
 
 <button class="chip" type="button" id="back" hidden><svg viewBox="0 0 40 20" aria-hidden="true"><path d="M38 13 C 30 6, 22 17, 13 11 S 5 6, 3 9 M3 9 l5 -5 M3 9 l6 3"/></svg>back to currently</button>
@@ -191,11 +184,10 @@ function setHint() {
   hint.style.opacity = 0; setTimeout(() => { hint.textContent = tx; hint.style.opacity = 1; }, 220);
 }
 function note(tx) { soon.textContent = tx; soon.style.opacity = 1; clearTimeout(note.t); note.t = setTimeout(() => soon.style.opacity = 0, 2400); }
-// leaving: Coddi's case study is its own page (coddi/), which opens on the very pond this move flows into; the other
-// projects open their case studies on the works pond as before (../works/#slug); back goes to currently on the main site
+// leaving: each case study is its own page (my-works/<slug>/), which opens on the very pond this move flows into; back goes to currently on the main site
 let leaving = false;
 function leave(href, wait) { if (leaving) return; leaving = true; setTimeout(() => { veil.style.opacity = 1; setTimeout(() => { location.href = href; }, reduce ? 0 : 720); }, wait); }
-function openWork(slug) { if (leaving || cur !== 1) return; if (slug === 'coddi') { show(2, 1); leave('coddi/', reduce ? 0 : 2300); } else leave('../works/#' + slug, 0); }
+function openWork(slug) { if (leaving || cur !== 1) return; show(2, 1); leave(slug + '/', reduce ? 0 : 2300); }   // every project now has its own tide case study, which opens on the pond this move flows into
 back.addEventListener('click', () => leave('../#currently', 0));
 addEventListener('pageshow', e => { if (e.persisted) { leaving = false; veil.style.opacity = 0; if (cur !== 1) show(1, -1); } });
 let clickAt = null;
