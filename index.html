@@ -964,7 +964,7 @@
   const RECT = { base: [0,0,1440,1024], letter: [0,0,1440,1024], texture: [0,0,1440,1024], lines: [0,0,1440,1024],
     aboutWater: [AX,AY,1440*AS,1024*AS], aboutLetter: [AX,AY,1440*AS,320*AS], aboutText: [...A(119,74),991*AS,208*AS], photo: [...A(809.27,7.7),830.38*AS,1074.24*AS] };   // About, from her About 1-3 and transition frames (1728 x 1117, fitted to the frame's height): "hi, I'm Lauren" top left, her photo on the right
   // the words that change as you scroll through About: 1, 2, 3, then "follow the current ~" (the transition)
-  const ABOUT_STEPS = [[125,424,961,172], [59,420,1096,256], [74,459,933,164], [232,470,608,100]];
+  const ABOUT_STEPS = [[74,422,1016,305], [59,347,1012,456], [74,457,724,236], [232,470,608,100]];
   const STEP_R = ABOUT_STEPS.map(r => [...A(r[0], r[1]), r[2] * AS, r[3] * AS]); STEP_R.forEach((r, i) => { RECT['aboutStep' + i] = r; });
   // no edge between the sections: the Landing water runs on below its frame and the About water fades in over it
   const BLEND = 300, NOFADE = [-1e6, -1e6, 1e6, 1e6];
@@ -1690,7 +1690,7 @@
     requestAnimationFrame(frame);
   }
   const LAYER_SRC = { base: 'water-base.webp?v=6', letter: 'lettering.webp?v=2', texture: 'water-texture.webp?v=3', lines: 'water-lines.webp?v=3',
-    aboutWater: 'about-water.webp?v=4', photo: 'about-photo.webp?v=9', aboutText: 'about-text.webp?v=8', aboutStep0: 'about-step-0.webp?v=2', aboutStep1: 'about-step-1.webp?v=2', aboutStep2: 'about-step-2.webp?v=2', aboutStep3: 'about-step-3.webp?v=4',
+    aboutWater: 'about-water.webp?v=4', photo: 'about-photo.webp?v=9', aboutText: 'about-text.webp?v=8', aboutStep0: 'about-step-0.webp?v=3', aboutStep1: 'about-step-1.webp?v=3', aboutStep2: 'about-step-2.webp?v=3', aboutStep3: 'about-step-3.webp?v=4',
     worksWater: 'works-water.webp?v=3', worksTop: 'works-top.webp?v=9', artWater: 'art-water-land.jpg?v=1', artTop: 'art-top-float.webp?v=4' };
   // the landing's own water and lettering come first; the later pages' pictures follow once those are in (all at once when you arrive on a later page)
   { const FIRST = ['base', 'letter', 'texture', 'lines'], later = !!location.hash && location.hash !== '#';
