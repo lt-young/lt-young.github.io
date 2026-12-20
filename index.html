@@ -543,6 +543,7 @@
 </main>
 <main aria-hidden="true"><div class="snap"></div><div class="snap"></div><div id="spacer"></div></main>
 
+<script src="koi-lit.js?v=1"></script>
 <script>
 (() => {
   const W = 1440, H = 1024;
@@ -781,18 +782,27 @@
   }
 
   // ---- GL setup
-  const vs = `attribute vec2 p; attribute vec2 uv; varying vec2 v; uniform vec2 res;
-    varying vec2 wpos; varying vec2 spv; uniform vec3 cam; uniform vec2 ext; void main(){ v = uv; wpos = p; vec2 q = (p - cam.xy) * cam.z; spv = q; gl_Position = vec4((q.x+ext.x)/(res.x+2.0*ext.x)*2.0-1.0, 1.0-(q.y+ext.y)/(res.y+2.0*ext.y)*2.0, 0.0, 1.0); }`;
+  const vs = `attribute vec2 p; attribute vec2 uv; attribute vec2 rot; varying vec2 v; varying vec2 kr; uniform vec2 res; uniform vec2 soff;
+    varying vec2 wpos; varying vec2 spv; uniform vec3 cam; uniform vec2 ext; void main(){ v = uv; kr = rot; wpos = p; vec2 q = (p + soff - cam.xy) * cam.z; spv = q; gl_Position = vec4((q.x+ext.x)/(res.x+2.0*ext.x)*2.0-1.0, 1.0-(q.y+ext.y)/(res.y+2.0*ext.y)*2.0, 0.0, 1.0); }`;
   // Lauren's About overlay: a teal HUE layer at 32% over the whole frame except the photo. It sits above the koi and
   // under the text, so a koi passing beneath the words is quietened and the text stays easy to read.
-  const fs = `precision mediump float; varying vec2 v; varying vec2 wpos; varying vec2 spv; uniform float edge; uniform sampler2D t; uniform sampler2D halo; uniform vec4 ovr; uniform vec4 hole; uniform vec2 ovrY;
+  const fs = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+    precision highp float;
+    #else
+    precision mediump float;
+    #endif
+    varying vec2 v; varying vec2 kr; varying vec2 wpos; varying vec2 spv; uniform float edge; uniform sampler2D t; uniform sampler2D halo; uniform vec4 ovr; uniform vec4 hole; uniform vec2 ovrY;
+    uniform sampler2D field; uniform vec2 fres; uniform float kcaus; uniform float ksh;
+    ${KoiLit.FRAG}
     float lum(vec3 c){ return dot(c, vec3(0.3, 0.59, 0.11)); }
     vec3 clipC(vec3 c){ float l = lum(c), n = min(min(c.r, c.g), c.b), x = max(max(c.r, c.g), c.b);
       if (n < 0.0) c = l + (c - l) * l / max(l - n, 1e-4); if (x > 1.0) c = l + (c - l) * (1.0 - l) / max(x - l, 1e-4); return c; }
     vec3 setLum(vec3 c, float l){ return clipC(c + (l - lum(c))); }
     vec3 setSat(vec3 c, float s){ float n = min(min(c.r, c.g), c.b), x = max(max(c.r, c.g), c.b); return x > n ? (c - n) * s / (x - n) : vec3(0.0); }
     void main(){
+      if (ksh > 0.0) { gl_FragColor = koiShadow(v, ksh); return; }                 // a koi's shadow on the pond floor
       vec4 c = texture2D(t, v);
+      if (klit > 0.0) c = koiLit(c, v, kr, kcaus > 0.0 ? texture2D(field, gl_FragCoord.xy / fres).a * kcaus : 0.0);   // the koi: round, lit from the upper left, fins sheer (leaves and pads pass straight through)
       // koi keep their true colours; only right beneath her words do they sink back into the water a little
       vec2 hu = (wpos - ovr.xy) / (ovr.zw - ovr.xy);
       float m = 0.0;
@@ -803,7 +813,9 @@
     }`;
   function sh(type, src){ const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; }
   const prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog); gl.useProgram(prog);
-  const aP = gl.getAttribLocation(prog, 'p'), aUV = gl.getAttribLocation(prog, 'uv');
+  const aP = gl.getAttribLocation(prog, 'p'), aUV = gl.getAttribLocation(prog, 'uv'), aRot = gl.getAttribLocation(prog, 'rot');
+  const KU = KoiLit.locs(gl, prog), uSoff = gl.getUniformLocation(prog, 'soff'), uKsh = gl.getUniformLocation(prog, 'ksh'), uKcaus = gl.getUniformLocation(prog, 'kcaus'), uKfres = gl.getUniformLocation(prog, 'fres');
+  gl.uniform1i(gl.getUniformLocation(prog, 'field'), 2);
   gl.uniform2f(gl.getUniformLocation(prog, 'res'), W, H);
   { const hx = AX + 809 * AS, hy = AY + 8 * AS;
     gl.uniform4f(gl.getUniformLocation(prog, 'ovr'), AX, AY, AX + 1440 * AS, AY + 1024 * AS);
@@ -834,11 +846,11 @@
     #else
     precision mediump float;
     #endif
-    varying vec2 uv; varying vec2 wp; varying vec2 sp; uniform sampler2D t; uniform vec4 src; uniform vec4 fade; uniform vec4 fadex; uniform float time; uniform float edgeK; uniform float rep; uniform float own; uniform float op; uniform int mode; uniform vec2 body[16]; uniform vec3 trail[32]; uniform vec4 kbox; uniform sampler2D field; uniform vec2 fres; uniform float useF;
+    varying vec2 uv; varying vec2 wp; varying vec2 sp; uniform sampler2D t; uniform vec4 src; uniform vec4 fade; uniform vec4 fadex; uniform float time; uniform float edgeK; uniform float rep; uniform float own; uniform float op; uniform int mode; uniform vec2 body[16]; uniform vec3 trail[32]; uniform vec4 kbox; uniform sampler2D field; uniform vec2 fres; uniform float useF; uniform float caus; uniform float vig; uniform vec2 par; uniform vec2 shoff;
     void main(){
       // one continuous pond: texture coords come from world position, mirrored past the image edge,
       // so a section's water can run on under the next one while it cross-fades
-      vec2 tu = (wp - src.xy) / src.zw;
+      vec2 tu = (wp - par - src.xy) / src.zw;        // par: the pond floor slides a few px against the surface as the mouse moves
       if (rep > 0.5) tu = fract(tu);                // her water is made tileable, so it repeats with no seam
       else tu = 1.0 - abs(mod(tu, 2.0) - 1.0);      // the art pond (with its painted pads) mirrors instead
       float a = smoothstep(fade.x, fade.y, wp.y) * (1.0 - smoothstep(fade.z, fade.w, wp.y)) * smoothstep(fadex.x, fadex.y, wp.x - fadex.z * (0.6 + 0.6 * sin(wp.y * 0.0041) * 0.6 + 0.4 * sin(wp.y * 0.0113 + 1.3)));   // fadex.z wobbles the edge so a page's water never meets the next along a straight line
@@ -848,19 +860,24 @@
       vec2 d = vec2(sin(q.y*7.0 + time*0.35) + sin((q.x+q.y)*11.0 - time*0.27),
                     cos(q.x*6.0 - time*0.31) + sin((q.x-q.y)*9.0 + time*0.22)) * 0.0016;
       // the koi push the water aside as they pass, and leave a soft rippling wake behind the tail
-      vec2 px = wp, w = vec2(0.0); float glow = 0.0;
-      if (mode != 3) {
-      if (useF > 0.5) { vec3 f = texture2D(field, gl_FragCoord.xy / fres).xyz; w = f.xy; glow = f.z; }   // the koi ripples, worked out once per frame
+      vec2 px = wp, w = vec2(0.0); float glow = 0.0, cz = 0.0;
+      if (mode < 3) {
+      if (useF > 0.5) { vec4 f = texture2D(field, gl_FragCoord.xy / fres); w = f.xy; glow = f.z; cz = f.w; }   // the koi ripples, worked out once per frame
       else ${RIPPLE}
       }
       d += w / vec2(1440.0, 1024.0);
       // past her frame the window shows only water: another page's words, photo and pads stay out of the margins (edgeK > 0 only for those), the current page's are never cut
       float o = max(max(-sp.x, sp.x - 1440.0), max(-sp.y, sp.y - 1024.0)), outK = edgeK * smoothstep(0.0, 40.0, o);
       if (mode == 3) { gl_FragColor = texture2D(t, tu) * a * op * (1.0 - outK); return; }      // lettering: stays crisp and still
+      if (mode == 4) {                                                     // the soft shadow lettering and pads leave on the pond floor (t: a small blurred copy)
+        vec2 su = (wp - shoff - src.xy) / src.zw; if (su.x < 0.0 || su.x > 1.0 || su.y < 0.0 || su.y > 1.0) discard;
+        float sa = texture2D(t, su).a * a * op * (1.0 - outK); gl_FragColor = vec4(vec3(0.0, 0.05, 0.07) * sa, sa); return; }
       vec4 c = texture2D(t, tu + d);
       if (mode == 0) {                                                     // base water + drifting light
         float l = sin(q.x*5.0 + q.y*3.0 + sin(q.y*4.0 - time*0.2)*1.6 - time*0.18);
         c.rgb += vec3(0.8, 1.0, 1.0) * (min(glow, 1.5) * 0.045 + smoothstep(0.75, 1.0, l) * 0.035);
+        c.rgb += vec3(0.78, 1.0, 0.96) * min(cz, 1.3) * caus;              // sunlight through the ripples, a slow net of light on the floor
+        if (vig > 0.0) { vec2 e = gl_FragCoord.xy / fres - 0.5; c.rgb *= 1.0 - vig * smoothstep(0.15, 0.75, dot(e, e) * 2.2); }   // the pond deepens a little toward the window's edges
         if (edgeK > 0.0) { a *= 1.0 - outK; if (a <= 0.001) discard; }   // a later page's water (and the art pond's pads) stays out of this page's margins
         gl_FragColor = vec4(c.rgb, 1.0) * a;
       } else if (mode == 2) {                                              // white lines, added like linear dodge
@@ -879,10 +896,11 @@
     #else
     precision mediump float;
     #endif
-    varying vec2 wp; uniform vec2 body[16]; uniform vec3 trail[32]; uniform vec4 kbox;
+    varying vec2 wp; uniform vec2 body[16]; uniform vec3 trail[32]; uniform vec4 kbox; uniform float time;
+    ${KoiLit.CAUSTIC}
     void main(){ vec2 px = wp, w = vec2(0.0); float glow = 0.0;
       ${RIPPLE}
-      gl_FragColor = vec4(w, glow, 1.0); }`;
+      gl_FragColor = vec4(w, glow, caustic(wp, time * 0.22)); }`;
   const FIELD = (() => {
     const hf = gl.getExtension('OES_texture_half_float'), hfl = gl.getExtension('OES_texture_half_float_linear');
     gl.getExtension('EXT_color_buffer_half_float');
@@ -890,7 +908,7 @@
     const rprog = gl.createProgram(); gl.attachShader(rprog, sh(gl.VERTEX_SHADER, rvs)); gl.attachShader(rprog, sh(gl.FRAGMENT_SHADER, rfs)); gl.linkProgram(rprog);
     if (!gl.getProgramParameter(rprog, gl.LINK_STATUS)) return null;
     const F = { prog: rprog, ap: gl.getAttribLocation(rprog, 'p'), w: 0, h: 0, tex: gl.createTexture(), fb: gl.createFramebuffer(), ok: true,
-      u: { c: gl.getUniformLocation(rprog, 'cam'), e: gl.getUniformLocation(rprog, 'ext'), b: gl.getUniformLocation(rprog, 'body'), tr: gl.getUniformLocation(rprog, 'trail'), k: gl.getUniformLocation(rprog, 'kbox') } };
+      u: { c: gl.getUniformLocation(rprog, 'cam'), e: gl.getUniformLocation(rprog, 'ext'), b: gl.getUniformLocation(rprog, 'body'), tr: gl.getUniformLocation(rprog, 'trail'), k: gl.getUniformLocation(rprog, 'kbox'), t: gl.getUniformLocation(rprog, 'time') } };
     F.size = (w, h) => {
       if (w === F.w && h === F.h) return F.ok; F.w = w; F.h = h;
       gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, F.tex);
@@ -908,6 +926,8 @@
   const uCam = gl.getUniformLocation(prog, 'cam'); let cam = 0, camX = 0, camZ = 1;
   const view = () => [camX - EXT[0] / camZ, cam - EXT[1] / camZ, camX + (1440 + EXT[0]) / camZ, cam + (1024 + EXT[1]) / camZ];
   const wEdge = gl.getUniformLocation(wprog, 'edgeK'), wRep = gl.getUniformLocation(wprog, 'rep'), wOwn = gl.getUniformLocation(wprog, 'own'), wOp = gl.getUniformLocation(wprog, 'op'), wKbox = gl.getUniformLocation(wprog, 'kbox'), uEdge = gl.getUniformLocation(prog, 'edge'), uExt = gl.getUniformLocation(prog, 'ext'), wExt = gl.getUniformLocation(wprog, 'ext'), wUseF = gl.getUniformLocation(wprog, 'useF'), wFres = gl.getUniformLocation(wprog, 'fres');
+  const wCaus = gl.getUniformLocation(wprog, 'caus'), wVig = gl.getUniformLocation(wprog, 'vig'), wPar = gl.getUniformLocation(wprog, 'par'), wShoff = gl.getUniformLocation(wprog, 'shoff');
+  let fieldOn = false; const floorPar = [0, 0];   // is the ripple field (and so the caustic light) there this frame; how far the floor has slid for the mouse, in world px
   gl.useProgram(wprog); gl.uniform1i(gl.getUniformLocation(wprog, 'field'), 2); gl.useProgram(prog);
   const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
   const bodyArr = new Float32Array(32), trailArr = new Float32Array(96);
@@ -930,11 +950,11 @@
     gl.uniform3f(wU.c, camX, cam, camZ); gl.uniform2f(wExt, EXT[0], EXT[1]); gl.uniform1f(wU.t, time); gl.uniform2fv(wU.b, bodyArr); gl.uniform3fv(wU.tr, trailArr);
     const fw = Math.max(1, Math.ceil(canvas.width / 4)), fh = Math.max(1, Math.ceil(canvas.height / 4));
     const useF = !!FIELD && !window.__noField && FIELD.size(fw, fh);
-    gl.uniform1f(wUseF, useF ? 1 : 0); gl.uniform2f(wFres, canvas.width, canvas.height);
+    gl.uniform1f(wUseF, useF ? 1 : 0); gl.uniform2f(wFres, canvas.width, canvas.height); fieldOn = useF;
     if (useF) {                                        // paint the ripple field once, then every water layer just looks it up
       gl.useProgram(FIELD.prog);
       gl.uniform3f(FIELD.u.c, camX, cam, camZ); gl.uniform2f(FIELD.u.e, EXT[0], EXT[1]); gl.uniform2fv(FIELD.u.b, bodyArr); gl.uniform3fv(FIELD.u.tr, trailArr);
-      gl.uniform4f(FIELD.u.k, x0 - 1000, y0 - 1000, x1 + 1000, y1 + 1000);
+      gl.uniform4f(FIELD.u.k, x0 - 1000, y0 - 1000, x1 + 1000, y1 + 1000); gl.uniform1f(FIELD.u.t, time);
       gl.bindFramebuffer(gl.FRAMEBUFFER, FIELD.fb); gl.viewport(0, 0, fw, fh); gl.disable(gl.BLEND);
       gl.disableVertexAttribArray(aUV); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(FIELD.ap); gl.vertexAttribPointer(FIELD.ap, 2, gl.FLOAT, false, 0, 0);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -959,7 +979,17 @@
   const FADEX = { worksWater: [WX - BLEND, WX + BLEND, 0, 0], artWater: [GX, GX + 520, 140, 0] };   // the art pond melts in over a wide, wavy edge   // each page's water flows in sideways over the last
   const FADE = { worksWater: [AY - BLEND, AY + BLEND, 1e6, 1e6], artWater: [AY - BLEND, AY + BLEND, 1e6, 1e6], texture: [-1e6, -1e6, AY - BLEND, AY + BLEND], lines: [-1e6, -1e6, AY - BLEND, AY + BLEND], aboutWater: [AY - BLEND, AY + BLEND, 1e6, 1e6] };
   const PAGE_OF = { letter: 'base', photo: 'aboutWater', aboutText: 'aboutWater', aboutLetter: 'aboutWater', aboutStep0: 'aboutWater', aboutStep1: 'aboutWater', aboutStep2: 'aboutWater', aboutStep3: 'aboutWater', worksTop: 'worksWater', artTop: 'artWater', artWater: 'artWater' };
-  function drawLayer(name, mode, op) {
+  const CAUS = { pond: 0.17, aboutWater: 0.12, worksWater: 0.17, artWater: 0.1 }, NOPAR = { artWater: 1 };   // the art pond has her big pads painted into its water, so it stays put under the artwork
+  const SHADOW = {};                               // small blurred copies of the lettering and the pads, for their shadows
+  function shadowTex(name, img) {
+    const w = 256, h = img.naturalHeight > img.naturalWidth * 1.2 ? 512 : 256, a = document.createElement('canvas'), c = document.createElement('canvas');
+    a.width = w * 2; a.height = h * 2; c.width = w; c.height = h;
+    const ax = a.getContext('2d'), cx = c.getContext('2d'); ax.imageSmoothingQuality = cx.imageSmoothingQuality = 'high';
+    ax.drawImage(img, 0, 0, w * 2, h * 2); cx.drawImage(a, 0, 0, w, h); SHADOW[name] = texFrom(c);
+  }
+  // sh: draw the layer's shadow instead, cast sh screen px away from the light
+  function drawLayer(name, mode, op, sh) {
+    if (sh) { if (!SHADOW[name] || !LAYER[name]) return; mode = 4; }
     if (!LAYER[name] || op === 0) return;
     const sr = RECT[name], r = DRAW[name] || sr, vw = view(); if (r[1] > vw[3] || r[1] + r[3] < vw[1] || r[0] > vw[2] || r[0] + r[2] < vw[0]) return;
     gl.useProgram(wprog); gl.uniform4fv(wU.r, r); gl.uniform4fv(wU.sr, sr); gl.uniform4fv(wU.f, FADE[name] || NOFADE); gl.uniform4fv(wU.fx, FADEX[name] || [-1e6, -9e5, 0, 0]); // the water itself is one continuous pond (no masks, so no seams); only another page's words, photo, pads and the art pond's painted pads are kept out of the margins
@@ -967,7 +997,10 @@
     gl.uniform1f(wRep, name === 'artWater' ? 0 : 1); gl.uniform1f(wOp, op === undefined ? 1 : op);
     gl.useProgram(wprog); gl.disableVertexAttribArray(aUV);
     gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.enableVertexAttribArray(wAP); gl.vertexAttribPointer(wAP, 2, gl.FLOAT, false, 0, 0);
-    gl.uniform1i(wU.m, mode); gl.bindTexture(gl.TEXTURE_2D, LAYER[name]); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    const par = mode < 3 && !NOPAR[name];
+    gl.uniform1f(wCaus, mode === 0 && fieldOn ? CAUS[name] || 0 : 0); gl.uniform1f(wVig, mode === 0 ? 0.22 : 0); gl.uniform2f(wPar, par ? floorPar[0] : 0, par ? floorPar[1] : 0);
+    if (sh) gl.uniform2f(wShoff, -KoiLit.LS[0] * sh / camZ + floorPar[0], -KoiLit.LS[1] * sh / camZ + floorPar[1]);   // a shadow lies on the floor, so it slides with it
+    gl.uniform1i(wU.m, mode); gl.bindTexture(gl.TEXTURE_2D, sh ? SHADOW[name] : LAYER[name]); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 
   // ---- floating leaves cut from the 2024 Koi Calendar, drawn under the koi.
@@ -1098,29 +1131,22 @@
     gl.bindBuffer(gl.ARRAY_BUFFER, leafUV); gl.enableVertexAttribArray(aUV); gl.vertexAttribPointer(aUV, 2, gl.FLOAT, false, 0, 0);
     gl.uniform1f(uEdge, ownerShown === 'aboutWater' ? 0 : ownerK); gl.bindTexture(gl.TEXTURE_2D, PAD.tex); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.uniform1f(uEdge, 0);
   }
-  function potCanvas(img) {            // WebGL 1 only mipmaps power-of-two sizes; uv are 0..1 so stretching is harmless
-    const c = document.createElement('canvas'); c.width = 2048; c.height = 2048;
-    const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, 2048, 2048); return c;
-  }
   function setup(k, img) {
     // textures carry a 100px transparent margin; the mesh runs well past snout and tail so the soft shadow is never clipped
     const r = resample(k.spine.map(q => [q[0] + 100, q[1] + 100]), N, 120, 240);
-    k.half += 80;
+    k.half += 80; k.texScale = k.custom ? 1 : 2;   // her own two koi come as crisp double-size paintings; the rig stays in the original px
     k.rest = r.pts; k.L = r.L; k.s = r.pts.map((_, i) => r.L * i / (N - 1) - r.offset); // s = 0 at the snout
     k.nr = normals(k.rest, 4);
     k.cols = Array.from({ length: M }, (_, j) => -k.half + 2 * k.half * j / (M - 1));
     const uv = new Float32Array(N * M * 2);
     for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) {
       const q = add(k.rest[i], mul(k.nr[i], k.cols[j]));
-      uv[(i*M+j)*2] = q[0] / img.width; uv[(i*M+j)*2+1] = q[1] / img.height;
+      uv[(i*M+j)*2] = q[0] / (img.width / k.texScale); uv[(i*M+j)*2+1] = q[1] / (img.height / k.texScale);
     }
     k.uvb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, k.uvb); gl.bufferData(gl.ARRAY_BUFFER, uv, gl.STATIC_DRAW);
-    k.pb = gl.createBuffer(); k.pos = new Float32Array(N * M * 2);
-    k.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, k.tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, potCanvas(img));
-    gl.generateMipmap(gl.TEXTURE_2D);       // smooth when the koi shrink in the About section, no pixel shimmer
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    k.pb = gl.createBuffer(); k.pos = new Float32Array(N * M * 2); k.rb = gl.createBuffer();
+    k.tex = KoiLit.paintTex(gl, img, !k.custom);       // mipmapped: smooth when the koi shrink in the About section, no pixel shimmer
+    if (!k.custom) KoiLit.load(gl, k, k.src.replace('.png', '-pad'), 1, () => { dirty = true; });   // the light arrives a moment later and fades in; a visitor's own painted koi stays as painted
     startTrack(k, LOOPS[mode], k.lap0 * LOOPS[mode].P, mode === 'about' ? (k.aboutScale || 1) : 1);   // a deep link (#fine-art) starts them on that page
   }
 
@@ -1218,12 +1244,19 @@
       }
     }
   }
-  function draw(k) {
+  // sh: draw the koi's shadow instead, cast sh screen px away from the light onto the pond floor
+  function draw(k, sh) {
     gl.bindBuffer(gl.ARRAY_BUFFER, k.pb); gl.bufferData(gl.ARRAY_BUFFER, k.pos, gl.DYNAMIC_DRAW);
     gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 2, gl.FLOAT, false, 0, 0);
     gl.bindBuffer(gl.ARRAY_BUFFER, k.uvb); gl.enableVertexAttribArray(aUV); gl.vertexAttribPointer(aUV, 2, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, k.rb); gl.bufferData(gl.ARRAY_BUFFER, KoiLit.turn(k, N, M), gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(aRot); gl.vertexAttribPointer(aRot, 2, gl.FLOAT, false, 0, 0);
+    const lit = KoiLit.use(gl, KU, k, 3, performance.now() / 1000); if (lit > 0 && lit < 1) dirty = true;
+    gl.uniform1f(uKsh, sh ? 0.34 : 0); gl.uniform1f(uKcaus, fieldOn ? 0.085 : 0); gl.uniform2f(uKfres, canvas.width, canvas.height);
+    gl.uniform2f(uSoff, sh ? -KoiLit.LS[0] * sh / camZ + floorPar[0] : 0, sh ? -KoiLit.LS[1] * sh / camZ + floorPar[1] : 0);
     gl.bindTexture(gl.TEXTURE_2D, k.tex);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0);
+    gl.disableVertexAttribArray(aRot); gl.uniform1f(KU.klit, 0); gl.uniform1f(uKsh, 0); gl.uniform2f(uSoff, 0, 0);   // leaves and pads share this program: back to plain
   }
 
   let running = !matchMedia('(prefers-reduced-motion: reduce)').matches, t = 0, last = null;
@@ -1603,7 +1636,7 @@
   scrollState(); syncUI(); stepCam(0);
   { const h = location.hash; if (h === '#currently' || h === '#fine-art') { go('works', false); if (h === '#fine-art') go('art', false); camAnim = null; } }
   ownerShown = page === 'works' ? 'worksWater' : page === 'art' ? 'artWater' : 'base'; ownerK = 1;   // a fresh load starts settled on its page
-  let resized = false, frozen = false;
+  let resized = false, frozen = false, parX = 0, parY = 0;
   addEventListener('resize', () => { fitRes(); dirty = true; resized = true; });
   function frame(now) {
     FR = null;
@@ -1627,14 +1660,19 @@
       gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       const [orange, painted] = KOI;
       for (const k of KOI) pose(k, t, running ? dt : 0);
+      { // the mouse leans the view a touch: the pond floor (and the shadows lying on it) slides a few px against the surface
+        const tx = mouse && running ? mouse[0] / innerWidth * 2 - 1 : 0, ty = mouse && running ? mouse[1] / innerHeight * 2 - 1 : 0, e = dt ? 1 - Math.exp(-dt * 3) : 0;
+        parX += (tx - parX) * e; parY += (ty - parY) * e; floorPar[0] = -parX * 10 / camZ; floorPar[1] = -parY * 8 / camZ; }
       beginWater(t);
       stepLeaves(running ? dt : 0, t); stepPad(running ? dt : 0);
       if (LAYER.base && !LAYER.pond) LAYER.pond = LAYER.base;
       drawLayer('pond', 0);                            // one big pond: her water runs on under every page and every transition
+      drawLayer('letter', 3, 0.45, 7);                 // her lettering floats at the surface and leaves a soft shadow on the floor
       drawLayer('letter', 3);                          // (the base water is the pond itself: drawing it again on top only repainted the same pixels)
       drawLayer('aboutWater', 0); drawLayer('worksWater', 0); drawLayer('artWater', 0);
+      drawLayer('worksTop', 3, 0.38, 9); drawLayer('artTop', 3, 0.4, 7);   // so do her pads
       drawLeaves(t);                                   // leaves sit under the koi
-      gl.useProgram(prog); koiCam(true); draw(painted); koiCam(false);
+      gl.useProgram(prog); koiCam(true); draw(painted, 20); draw(orange, 30); draw(painted); koiCam(false);   // each koi's shadow on the floor first: the orange one swims nearer the surface, so its shadow falls further off
       drawLayer('texture', 1); drawLayer('lines', 2);
       gl.useProgram(prog); koiCam(true); draw(orange); koiCam(false);
       drawLayer('photo', 3, 1 - leafCarry);            // both koi swim behind her photo, never over her face; it leaves with the leaves at the transition
@@ -1659,11 +1697,11 @@
   // the landing's own water and lettering come first; the later pages' pictures follow once those are in (all at once when you arrive on a later page)
   { const FIRST = ['base', 'letter', 'texture', 'lines'], later = !!location.hash && location.hash !== '#';
     let left = FIRST.length;
-    const load = k => { const im = new Image(); im.onload = im.onerror = () => { if (im.naturalWidth) LAYER[k] = texFrom(im); dirty = true; if (FIRST.includes(k) && --left === 0 && !later) rest(); }; im.src = LAYER_SRC[k]; };
+    const load = k => { const im = new Image(); im.onload = im.onerror = () => { if (im.naturalWidth) { LAYER[k] = texFrom(im); if (k === 'letter' || k === 'worksTop' || k === 'artTop') shadowTex(k, im); } dirty = true; if (FIRST.includes(k) && --left === 0 && !later) rest(); }; im.src = LAYER_SRC[k]; };
     const rest = () => Object.keys(LAYER_SRC).filter(k => !FIRST.includes(k)).forEach(load);
     FIRST.forEach(load); if (later) rest(); }
   let loaded = 0;
-  KOI.forEach(k => { const img = new Image(); img.onload = () => { setup(k, img); if (++loaded === KOI.length) requestAnimationFrame(frame); }; img.src = k.custom || k.src.replace('.png', '-pad.webp') + '?v=3'; });
+  KOI.forEach(k => { const img = new Image(); img.onload = () => { setup(k, img); if (++loaded === KOI.length) requestAnimationFrame(frame); }; img.src = k.custom || k.src.replace('.png', '-pad-2x.webp') + '?v=1'; });
 })();
 </script>
 

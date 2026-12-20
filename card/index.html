@@ -73,7 +73,8 @@
   <p class="copied" id="copied" aria-live="polite"></p>
 </main>
 
-<script src="../koi-swim.js?v=1"></script>
+<script src="../koi-swim.js?v=2"></script>
+<script src="../koi-lit.js?v=1"></script>
 <script>
 (() => {
   const EMAIL = 'lauren888young@gmail.com';
@@ -87,14 +88,27 @@
   // her two koi, swimming exactly as on the rest of the site (same rig, same swim, same size as on "currently"),
   // round one wide loop that circles the words and never leaves the screen
   const cv = document.getElementById('koi'), gl = cv.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: true });
-  if (!gl || !window.KoiSwim) return;
+  if (!gl || !window.KoiSwim || !window.KoiLit) return;
   const KS = window.KoiSwim, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const vs = `attribute vec2 p; attribute vec2 uv; varying vec2 v; uniform vec2 res;
-    void main(){ v = uv; gl_Position = vec4(p.x / res.x * 2.0 - 1.0, 1.0 - p.y / res.y * 2.0, 0.0, 1.0); }`;
-  const fs = `precision mediump float; varying vec2 v; uniform sampler2D t; void main(){ gl_FragColor = texture2D(t, v); }`;
+  // lit like on the main site (koi-lit.js): round bodies, light from the upper left, sheer fins, a soft shadow on the pond floor
+  const vs = `attribute vec2 p; attribute vec2 uv; attribute vec2 rot; varying vec2 v; varying vec2 kr; uniform vec2 res; uniform vec2 soff;
+    void main(){ v = uv; kr = rot; vec2 q = p + soff; gl_Position = vec4(q.x / res.x * 2.0 - 1.0, 1.0 - q.y / res.y * 2.0, 0.0, 1.0); }`;
+  const fs = `#ifdef GL_FRAGMENT_PRECISION_HIGH
+    precision highp float;
+    #else
+    precision mediump float;
+    #endif
+    varying vec2 v; varying vec2 kr; uniform sampler2D t; uniform sampler2D cz; uniform vec2 fres; uniform float kcaus; uniform float ksh;
+    ${KoiLit.FRAG}
+    void main(){
+      if (ksh > 0.0) { gl_FragColor = koiShadow(v, ksh); return; }
+      gl_FragColor = koiLit(texture2D(t, v), v, kr, texture2D(cz, gl_FragCoord.xy / fres).r * kcaus); }`;
   const sh = (ty, src) => { const o = gl.createShader(ty); gl.shaderSource(o, src); gl.compileShader(o); return o; };
   const prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog); gl.useProgram(prog);
-  const aP = gl.getAttribLocation(prog, 'p'), aUV = gl.getAttribLocation(prog, 'uv'), uRes = gl.getUniformLocation(prog, 'res');
+  const aP = gl.getAttribLocation(prog, 'p'), aUV = gl.getAttribLocation(prog, 'uv'), aRot = gl.getAttribLocation(prog, 'rot'), uRes = gl.getUniformLocation(prog, 'res');
+  const KU = KoiLit.locs(gl, prog), uSoff = gl.getUniformLocation(prog, 'soff'), uKsh = gl.getUniformLocation(prog, 'ksh'), uKcaus = gl.getUniformLocation(prog, 'kcaus'), uFres = gl.getUniformLocation(prog, 'fres');
+  gl.uniform1i(gl.getUniformLocation(prog, 'cz'), 1);
+  const CZ = KoiLit.caustics(gl);                  // light through the ripples, laid over the water and read by the koi for their backs
   gl.uniform1i(gl.getUniformLocation(prog, 't'), 0);
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(KS.IDX), gl.STATIC_DRAW);
@@ -112,14 +126,11 @@
   }
   fit();
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(fit, 150); });
-  function potCanvas(img) { const c = document.createElement('canvas'); c.width = 2048; c.height = 2048; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, 2048, 2048); return c; }
   KOI.forEach((o, i) => { const img = new Image(); img.onload = () => {
-    const k = KOI[i] = Object.assign(KS.rig(Object.assign(o, { texW: img.width, texH: img.height })), { ready: true });
+    const k = KOI[i] = Object.assign(KS.rig(Object.assign(o, { texW: img.width / o.texScale, texH: img.height / o.texScale })), { ready: true });
     k.uvb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, k.uvb); gl.bufferData(gl.ARRAY_BUFFER, k.uv, gl.STATIC_DRAW);
-    k.pb = gl.createBuffer(); k.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, k.tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, potCanvas(img)); gl.generateMipmap(gl.TEXTURE_2D);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    k.pb = gl.createBuffer(); k.rb = gl.createBuffer(); k.tex = KoiLit.paintTex(gl, img, !!o.litSrc);
+    if (o.litSrc) KoiLit.load(gl, k, o.litSrc, 1);        // the light arrives a moment later and fades in; a visitor's own painted koi stays as painted
     KS.startTrack(k, LOOP, k.lap0 * LOOP.P + LOOP.P * 0.37, SC);
   }; img.src = o.src; });
 
@@ -128,14 +139,21 @@
     requestAnimationFrame(frame);
     const dt = last === null ? 0 : Math.min(0.05, (now - last) / 1000); last = now;
     const go = reduce ? 0 : dt; t += go;
+    const light = CZ.pass([0, 0, W / SC, H / SC], t, 1);
     gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.uniform2f(uRes, W, H);
-    for (const k of KOI) {
+    if (light) CZ.light(0.11, 1);
+    gl.useProgram(prog); gl.uniform2f(uRes, W, H); gl.uniform2f(uFres, cv.width, cv.height); gl.uniform1f(uKcaus, light ? 0.085 : 0);
+    for (const k of KOI) if (k.ready) KS.pose(k, t, go, KOI.find(o => o !== k && o.ready));
+    for (const sh of [1, 0]) for (const [i, k] of KOI.entries()) {      // both shadows on the floor first, then the koi
       if (!k.ready) continue;
-      KS.pose(k, t, go, KOI.find(o => o !== k && o.ready));
       gl.bindBuffer(gl.ARRAY_BUFFER, k.pb); gl.bufferData(gl.ARRAY_BUFFER, k.pos, gl.DYNAMIC_DRAW);
       gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 2, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ARRAY_BUFFER, k.uvb); gl.enableVertexAttribArray(aUV); gl.vertexAttribPointer(aUV, 2, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, k.rb); if (sh) gl.bufferData(gl.ARRAY_BUFFER, KoiLit.turn(k, KS.N, KS.M), gl.DYNAMIC_DRAW);
+      gl.enableVertexAttribArray(aRot); gl.vertexAttribPointer(aRot, 2, gl.FLOAT, false, 0, 0);
+      KoiLit.use(gl, KU, k, 2, now / 1000);
+      const d = sh ? (i ? 20 : 30) * SC / 0.68 : 0;                       // the orange koi swims nearer the surface, so its shadow falls further off
+      gl.uniform1f(uKsh, sh ? 0.34 : 0); gl.uniform2f(uSoff, -KoiLit.LS[0] * d, -KoiLit.LS[1] * d);
       gl.bindTexture(gl.TEXTURE_2D, k.tex);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.drawElements(gl.TRIANGLES, KS.IDX.length, gl.UNSIGNED_SHORT, 0);
     }
