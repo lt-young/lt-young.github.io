@@ -61,7 +61,9 @@ h1,h2{margin:0;font-family:Astoria,cursive;font-weight:400;line-height:0.95}
 </style>
 </head>
 <body>
-<canvas id="pond" aria-hidden="true"></canvas>
+<canvas id="pond" aria-hidden="true" style="background:#efe9dc"></canvas>
+<script type="speculationrules">{"prefetch":[{"urls":["coddi/","scibat/","articula/","standard-physics/","duolingo/"],"eagerness":"eager"}]}</script>
+
 <div id="pads" aria-hidden="true"></div>
 
 <main id="frame">
@@ -189,8 +191,9 @@ function setHint() {
 function note(tx) { soon.textContent = tx; soon.style.opacity = 1; clearTimeout(note.t); note.t = setTimeout(() => soon.style.opacity = 0, 2400); }
 // leaving: each case study is its own page (my-works/<slug>/), which opens on the very pond this move flows into; back goes to currently on the main site
 let leaving = false;
-function leave(href, wait) { if (leaving) return; leaving = true; setTimeout(() => { veil.style.background = '#efe9dc'; veil.style.opacity = 1; setTimeout(() => { location.href = href; }, reduce ? 0 : 720); }, wait); }
-function openWork(slug) { if (leaving || cur !== 1) return; show(2, 1); leave(slug + '/', reduce ? 0 : 2300); }   // every project now has its own tide case study, which opens on the pond this move flows into
+// into a case study the pond flows straight on (its first view is the pond this move ends on), so no veil there; back to the main site still fades through paper
+function leave(href, wait, flow) { if (leaving) return; leaving = true; setTimeout(() => { if (flow) { location.href = href; return; } veil.style.background = '#efe9dc'; veil.style.opacity = 1; setTimeout(() => { location.href = href; }, reduce ? 0 : 720); }, wait); }
+function openWork(slug) { if (leaving || cur !== 1) return; show(2, 1); leave(slug + '/', reduce ? 0 : 2300, true); }   // every project now has its own tide case study, which opens on the pond this move flows into
 back.addEventListener('click', () => leave('../#currently', 0));
 addEventListener('pageshow', e => { if (e.persisted) { leaving = false; veil.style.opacity = 0; if (cur !== 1) show(1, -1); } });
 let clickAt = null;
