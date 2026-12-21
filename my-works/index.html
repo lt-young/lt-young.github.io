@@ -215,7 +215,7 @@ function ringTop(i) { const a = ringRot + i * Math.PI / 3 - Math.PI / 2, d = Mat
 function makeCovers(sec, place) {
   COVERS.forEach(([slug, name, kind], i) => {
     const b = document.createElement('button'); b.className = 'cover'; b.type = 'button';
-    b.innerHTML = `<img src="../rec/${slug}-cover.jpg?v=4" alt=""><span>${name}<i> / ${kind}</i></span>`; b.setAttribute('aria-label', name);
+    b.innerHTML = `<img src="../rec/${slug}-cover.jpg?v=${slug === "standard-physics" ? 5 : 4}" alt=""><span>${name}<i> / ${kind}</i></span>`; b.setAttribute('aria-label', name);
     place(b, i); sec.appendChild(b);
     b.addEventListener('click', () => openWork(slug));
     b.addEventListener('pointerenter', () => { const r = rectOf(b); hoverAt(b, r); });
