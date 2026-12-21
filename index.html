@@ -1446,6 +1446,7 @@
     ART.forEach(a => { const im = new Image(); im.src = 'art/' + a.id + '.jpg'; });          // warm the cache so a slide opens with its picture
     tileBtns.forEach(b => { const m = b._media; if (!m) return; if (m.dataset.poster) { m.poster = m.dataset.poster; m.preload = 'auto'; } m.src = m.dataset.src; if (m.tagName === 'VIDEO') m.play().catch(() => {}); });
   }
+  const ART_TITLE = [1150, 304, 420, 150];        // the "fine art" lettering, in the same spot units: centre x, centre y, width, height
   const FLOAT = ART.map((a, i) => {                 // each piece's resting spot (her gallery layout, loosened a little), tilt and drift rhythm
     const r = n => (Math.sin(i * 127.1 + n * 311.7) * 43758.5453) % 1;
     const w = 360 * 1.4, h = w * a.photo[3] / a.photo[2], cx = a.spot[0] + 180, cy = a.spot[1] + 180 * a.photo[3] / a.photo[2];   // her Figma spot, each piece 1.4x bigger around its own centre
@@ -1460,6 +1461,9 @@
       if (ox > 0 && oy > 0) { moved = true;
         if (ox < oy) { const d = ox / 2 * Math.sign(B.cx - A.cx || 1); A.cx -= d; B.cx += d; } else { const d = oy / 2 * Math.sign(B.cy - A.cy || 1); A.cy -= d; B.cy += d; } }
     }
+    FLOAT.forEach(f => {                            // and none may cover her "fine art" lettering (it never moves)
+      const T = ART_TITLE, ox = (f.w + T[2]) / 2 + 40 - Math.abs(f.cx - T[0]), oy = (f.h + T[3]) / 2 + 40 + 34 - Math.abs(f.cy - T[1]);
+      if (ox > 0 && oy > 0) { moved = true; if (ox < oy) f.cx += ox * Math.sign(f.cx - T[0] || 1); else f.cy += oy * Math.sign(f.cy - T[1] || 1); } });
     FLOAT.forEach(f => { f.cx = Math.max(f.w / 2 + 40, Math.min(GW - f.w / 2 - 40, f.cx)); f.cy = Math.max(f.h / 2 + 150, Math.min(GH - f.h / 2 - 70, f.cy)); });
     if (!moved) break;
   }
