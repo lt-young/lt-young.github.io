@@ -23,6 +23,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#efe9dc;color:var(--in
 .ch img.w{position:absolute;display:block;border-radius:10px;box-shadow:0 14px 34px rgb(70 55 30 / 0.16),0 2px 6px rgb(70 55 30 / 0.10)}
 h1,h2{margin:0;font-family:Astoria,cursive;font-weight:400;line-height:0.95}
 .lab{margin:0;font-family:"Instrument Sans","Helvetica Neue",Arial,sans-serif;font-size:17px;letter-spacing:0.05em;color:var(--soft)}
+.meta{display:flex;flex-wrap:wrap;gap:12px 30px;margin:24px 0 0;padding:16px 0 0;border-top:1px solid rgb(60 50 30 / 0.14)}
+.meta div{margin:0}.meta dt{font-size:14px;letter-spacing:.05em;color:var(--soft)}.meta dd{margin:2px 0 0;font-size:17px}
+#pveil{position:fixed;inset:0;background:#efe9dc;z-index:30;pointer-events:none;transition:opacity .45s ease}
 .cap{position:absolute;margin:0;font-size:17px;line-height:1.4;color:var(--soft)}
 .words{position:absolute;display:flex;flex-direction:column;gap:16px}
 .row{position:absolute;display:flex;align-items:baseline;gap:22px}
@@ -50,14 +53,16 @@ h1,h2{margin:0;font-family:Astoria,cursive;font-weight:400;line-height:0.95}
 <canvas id="pond" aria-hidden="true"></canvas>
 <div id="pads" aria-hidden="true"></div>
 
+<div id="pveil" aria-hidden="true"></div>
 <main id="frame">
   <section class="ch on" aria-label="Standard Physics">
     <div class="words" style="left:640px;top:70px;width:700px">
       <h1 style="font-size:92px">Standard Physics</h1>
       <p class="lab">brand guide · 2026</p>
       <p style="margin:14px 0 0">Standard Physics is an app that scans a room and checks it against ADA rules. I made their 11 slide brand guide, and now I&#x27;m working on a logo that moves and holds up in 3D.</p>
+      <dl class="meta"><div><dt>scope</dt><dd>brand guide, logo</dd></div><div><dt>for</dt><dd>Standard Physics</dd></div><div><dt>when</dt><dd>fall 2026</dd></div></dl>
     </div>
-    <img class="w" src="../img/sp-cover.webp" alt="Standard Physics brand guide cover: blueprint lines on deep blue" style="left:640px;top:460px;height:400px">
+    <img class="w" src="../img/sp-cover.webp" alt="Standard Physics brand guide cover: blueprint lines on deep blue" style="left:640px;top:530px;height:330px">
   </section>
 
   <section class="ch" aria-label="logo sketches, visual inspiration">
@@ -208,8 +213,14 @@ addEventListener('keydown', e => {
   if (['ArrowUp', 'PageUp', 'ArrowLeft'].includes(e.key)) { e.preventDefault(); step(-1); }
 });
 function note(tx) { soon.textContent = tx; soon.style.opacity = 1; clearTimeout(note.t); note.t = setTimeout(() => soon.style.opacity = 0, 2200); }
-document.getElementById('next').addEventListener('click', () => { location.href = '../scibat/'; });
-document.getElementById('back').addEventListener('click', () => { location.href = '../'; });
+// page to page: fade to plain paper and back, never a flash of another colour
+const pveil = document.getElementById('pveil');
+let going = false;
+function go(href) { if (going) return; going = true; pveil.style.opacity = 1; setTimeout(() => { location.href = href; }, VIRTUAL || matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); }
+requestAnimationFrame(() => requestAnimationFrame(() => { pveil.style.opacity = 0; }));
+addEventListener('pageshow', e => { if (e.persisted) { going = false; pveil.style.opacity = 0; } });
+document.getElementById('next').addEventListener('click', () => { go('../duolingo/'); });
+document.getElementById('back').addEventListener('click', () => { go('../'); });
 
 /* ---------- lily pads ride the water ---------- */
 let padAnchor = [];
