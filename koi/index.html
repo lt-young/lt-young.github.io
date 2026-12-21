@@ -97,7 +97,8 @@
 (() => {
   // ---------- layers (Lauren's files, all on the same 2732 x 1840 canvas): the koi with its fins, the white body you paint on, its eyes
   const W = 2732, H = 1840;
-  const SRC = { structure: 'layers/structure.png?v=1', mask: 'layers/mask.png?v=1', eyes: 'layers/eyes.png?v=1' };
+  const SRC = { structure: 'layers/structure.png?v=1', mask: 'layers/mask.png?v=1', eyes: 'layers/eyes.png?v=1',
+    blend: 'layers/blend.webp?v=1', shade: 'layers/shade.webp?v=1' };   // blend: white washed out from the body along the fin roots; shade: her own body shading
   const SWATCHES = ['#d8361f', '#ee7a22', '#f3c13a', '#1e1b1f', '#f4efe6', '#e8578f', '#3fae6a', '#2f8fd6'];
   const KEY = 'koi-paint-v1', TEXKEY = 'koi-paint-tex-v3', OLDTEX = ['koi-paint-tex-v1', 'koi-paint-tex-v2'];
   // the koi's texture is laid out like the site's own koi: her layers at 0.3 scale inside a 100px margin (1020 x 752),
@@ -147,10 +148,11 @@
   function commit(S) { lay(pctx, S); sctx.clearRect(0, 0, PW, PH); }
 
   // ---------- the koi: her fins and whiskers, the white body with the paint clipped to it, her eyes on top
-  let live = null, baseC = null;
+  let live = null, baseC = null; const SHADE = 0.45;
   // her white body, a shade off pure white: full white burns out under the pond's light and takes the scales with it
   function base() { if (baseC) return baseC; baseC = mk(PW, PH); const x = baseC.getContext('2d');
-    x.drawImage(L.mask, 0, 0, PW, PH); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#e9e6e0'; x.fillRect(0, 0, PW, PH); return baseC; }
+    x.drawImage(L.mask, 0, 0, PW, PH); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#ecece6'; x.fillRect(0, 0, PW, PH);
+    x.globalCompositeOperation = 'source-atop'; x.globalAlpha = SHADE; x.drawImage(L.shade, 0, 0, PW, PH); x.globalAlpha = 1; return baseC; }   // a little of her painted shading, so the body is not one flat white
   function compose(ctx, x, y, w, h) {
     bctx.globalCompositeOperation = 'copy'; bctx.drawImage(paint, 0, 0);
     if (live) lay(bctx, live);
@@ -158,7 +160,8 @@
     bctx.globalCompositeOperation = 'destination-over'; bctx.drawImage(base(), 0, 0);              // the white body beneath it
     bctx.globalCompositeOperation = 'source-over';
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(L.structure, x, y, w, h); ctx.drawImage(body, x, y, w, h); ctx.drawImage(L.eyes, x, y, w, h);
+    ctx.drawImage(L.structure, x, y, w, h); ctx.drawImage(L.blend, x, y, w, h);     // the white runs out of the body and thins along the fins: one white fish, no seam
+    ctx.drawImage(body, x, y, w, h); ctx.drawImage(L.eyes, x, y, w, h);
   }
 
   // ---------- painting
