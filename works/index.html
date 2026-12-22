@@ -682,7 +682,9 @@ button.chip:focus-visible{outline:2px solid var(--koi);outline-offset:2px}
     } catch (er) { if (!frame.warned) { frame.warned = true; console.error(er); } }
   }
   resize();
-  if (!SCENES[location.hash.slice(1)] || location.hash === '#works') { location.replace('../my-works/'); return; }   // the old lily pad index retired: works/ alone opens the pebble pond
+  { const h = location.hash.slice(1);   // the works index and these six case studies now live in my-works/ (tide pages)
+    if (['coddi', 'scibat', 'articula',  'standard-physics', 'duolingo'].includes(h)) { location.replace('../my-works/' + h + '/'); return; }
+    if (!SCENES[h] || h === 'works') { location.replace('../my-works/'); return; } }   // the old lily pad index retired: works/ alone opens the pebble pond
   { const h = location.hash.slice(1), first = SCENES[h] && h !== 'works' ? h : 'works';
     veil.style.transition = 'none'; veil.style.opacity = 1; anim = { kind: 'cross' };     // arriving from the dive on currently: start on the pad green
     Promise.all([loadImg(SCENES[first].img), loadImg(WATER)]).then(() => { anim = null; openScene(first, null); }); }

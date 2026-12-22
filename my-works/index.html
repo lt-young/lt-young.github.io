@@ -51,16 +51,19 @@ h1,h2{margin:0;font-family:Astoria,cursive;font-weight:400;line-height:0.95}
 .cover{position:absolute;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;border-radius:10px;transition:translate .6s cubic-bezier(.2,.7,.2,1),box-shadow .6s}
 .cover img{display:block;width:100%;height:100%;border-radius:10px;box-shadow:0 14px 34px rgb(70 55 30 / 0.16),0 2px 6px rgb(70 55 30 / 0.10)}
 .cover span{position:absolute;left:0;top:100%;margin-top:8px;font:400 17px/1.2 "Instrument Sans","Helvetica Neue",Arial,sans-serif;letter-spacing:.04em;color:var(--soft);white-space:nowrap}
+.cover span{color:var(--ink,#3a3326)}.cover span i{font-style:normal;color:var(--soft)}
 .cover:hover{translate:0 -6px}
 .cover:focus-visible{outline:2px solid var(--koi);outline-offset:4px}
 .ttl{position:absolute;margin:0;font:400 64px/1 Astoria,cursive}
-#veil{position:fixed;inset:0;background:oklch(0.38 0.11 150);pointer-events:none;z-index:20;transition:opacity .7s ease}
+#veil{position:fixed;inset:0;background:#efe9dc;pointer-events:none;z-index:20;transition:opacity .7s ease}
 #soon{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);margin:0;opacity:0;transition:opacity .4s;pointer-events:none;
   font:400 17px/1.3 "Instrument Sans","Helvetica Neue",Arial,sans-serif}
 </style>
 </head>
 <body>
-<canvas id="pond" aria-hidden="true"></canvas>
+<canvas id="pond" aria-hidden="true" style="background:#efe9dc"></canvas>
+<script type="speculationrules">{"prefetch":[{"urls":["coddi/","scibat/","articula/","standard-physics/","duolingo/"],"eagerness":"eager"}]}</script>
+
 <div id="pads" aria-hidden="true"></div>
 
 <main id="frame">
@@ -69,14 +72,7 @@ h1,h2{margin:0;font-family:Astoria,cursive;font-weight:400;line-height:0.95}
   <section class="ch" data-scene="idxA" aria-label="My works"><h2 class="ttl" style="left:225px;top:40px">my works</h2></section>
   <section class="ch" data-scene="idxB" aria-label="My works"><h2 class="ttl" style="left:70px;top:36px">my works</h2></section>
   <section class="ch" data-scene="idxC" aria-label="My works"><h2 class="ttl wet" style="left:720px;top:465px;transform:translate(-50%,-55%);font-size:58px;white-space:nowrap">my works</h2></section>
-  <section class="ch" data-scene="case" aria-label="Coddi">
-    <div class="words" style="left:640px;top:286px;width:330px">
-      <h1 style="font-size:112px">Coddi</h1>
-      <p class="lab">instagram carousel · marketing · 2026</p>
-      <p style="margin:14px 0 0">Coddi is an app for planning trips with your friend group. I joined to help with marketing. My first project was a six post carousel that follows one group chat planning a trip to Lisbon.</p>
-    </div>
-    <img class="w" src="img/post-1.jpg" alt="Post 1: has your trip ever made it out of the group chat?" style="left:1010px;top:210px;height:480px">
-  </section>
+  <section class="ch" data-scene="case" aria-label="Case study"></section>
 </main>
 
 <button class="chip" type="button" id="back" hidden><svg viewBox="0 0 40 20" aria-hidden="true"><path d="M38 13 C 30 6, 22 17, 13 11 S 5 6, 3 9 M3 9 l5 -5 M3 9 l6 3"/></svg>back to currently</button>
@@ -86,6 +82,8 @@ h1,h2{margin:0;font-family:Astoria,cursive;font-weight:400;line-height:0.95}
 </p>
 <p id="soon" aria-live="polite"></p>
 <div id="veil" aria-hidden="true"></div>
+<script>/* arriving from the main site's Works pad dive: start on its pad green; from a case study or anywhere else, start on plain paper */
+if (!/\/my-works\/./.test(document.referrer) && /lt-young\.github\.io\/?(#.*)?$|localhost:\d+\/?(index\.html)?(#.*)?$/.test(document.referrer)) document.getElementById('veil').style.background = 'oklch(0.38 0.11 150)';</script>
 
 <script src="../koi-swim.js?v=5"></script>
 <script src="../koi-lit.js?v=2"></script>
@@ -103,7 +101,7 @@ const fx = x => OX + x * S, fy = y => OY + y * S;
    pond: seven soft circles melted together (x, y, r). koi: their loop, a rounded rectangle [cx, cy, hw, hh, corner] or a closed list of points.
    hole: paper opened inside the water, a ring [cx, cy, inner, outer] (x stretched 1.5). pads: lily pads riding the water (x, y, size, turn). */
 const FULL = [[200, 200, 620], [720, 120, 600], [1240, 200, 620], [200, 720, 620], [720, 800, 600], [1240, 720, 620], [720, 450, 500]];
-const COVERS = [['coddi', 'Coddi'], ['scibat', 'SciBAT'], ['articula', 'Articula'], ['picture-perfect', 'Picture Perfect'], ['standard-physics', 'Standard Physics'], ['duolingo', 'Duolingo']];
+const COVERS = [['coddi', 'Coddi', 'Marketing 2026'], ['scibat', 'SciBAT', 'Website 2026'], ['articula', 'Articula', 'Product 2026'], ['standard-physics', 'Standard Physics', 'Brand 2026'], ['duolingo', 'Duolingo', 'Pitch 2026']];
 const riverY = x => 470 + 70 * Math.sin(2 * Math.PI * (x - 100) / 1100);
 const SCN = {
   cur:  { pond: FULL, koi: [740, 450, 560, 190, 190], hole: [720, 450, 0, 0], pads: [[60, 70, 230, 20], [1390, 860, 250, -30], [1380, 60, 170, 60]] },
@@ -191,11 +189,11 @@ function setHint() {
   hint.style.opacity = 0; setTimeout(() => { hint.textContent = tx; hint.style.opacity = 1; }, 220);
 }
 function note(tx) { soon.textContent = tx; soon.style.opacity = 1; clearTimeout(note.t); note.t = setTimeout(() => soon.style.opacity = 0, 2400); }
-// leaving: Coddi's case study is its own page (coddi/), which opens on the very pond this move flows into; the other
-// projects open their case studies on the works pond as before (../works/#slug); back goes to currently on the main site
+// leaving: each case study is its own page (my-works/<slug>/), which opens on the very pond this move flows into; back goes to currently on the main site
 let leaving = false;
-function leave(href, wait) { if (leaving) return; leaving = true; setTimeout(() => { veil.style.opacity = 1; setTimeout(() => { location.href = href; }, reduce ? 0 : 720); }, wait); }
-function openWork(slug) { if (leaving || cur !== 1) return; if (slug === 'coddi') { show(2, 1); leave('coddi/', reduce ? 0 : 2300); } else leave('../works/#' + slug, 0); }
+// into a case study the pond flows straight on (its first view is the pond this move ends on), so no veil there; back to the main site still fades through paper
+function leave(href, wait, flow) { if (leaving) return; leaving = true; setTimeout(() => { if (flow) { location.href = href; return; } veil.style.background = '#efe9dc'; veil.style.opacity = 1; setTimeout(() => { location.href = href; }, reduce ? 0 : 720); }, wait); }
+function openWork(slug) { if (leaving || cur !== 1) return; show(2, 1); leave(slug + '/', reduce ? 0 : 2300, true); }   // every project now has its own tide case study, which opens on the pond this move flows into
 back.addEventListener('click', () => leave('../#currently', 0));
 addEventListener('pageshow', e => { if (e.persisted) { leaving = false; veil.style.opacity = 0; if (cur !== 1) show(1, -1); } });
 let clickAt = null;
@@ -215,9 +213,9 @@ function ringPos(i, rf = 1) { const a = ringRot + i * Math.PI / 3 - Math.PI / 2,
 // how close a cover is to the top of the ring, 0..1: that one grows a little, so turning the ring reads like flipping to a project
 function ringTop(i) { const a = ringRot + i * Math.PI / 3 - Math.PI / 2, d = Math.atan2(Math.sin(a + Math.PI / 2), Math.cos(a + Math.PI / 2)); return Math.max(0, Math.cos(Math.min(Math.PI / 2, Math.abs(d) * 1.5))) ** 2; }
 function makeCovers(sec, place) {
-  COVERS.forEach(([slug, name], i) => {
+  COVERS.forEach(([slug, name, kind], i) => {
     const b = document.createElement('button'); b.className = 'cover'; b.type = 'button';
-    b.innerHTML = `<img src="../rec/${slug}-cover.jpg" alt=""><span>${name}</span>`; b.setAttribute('aria-label', name);
+    b.innerHTML = `<img src="../rec/${slug}-cover.jpg?v=${slug === "standard-physics" ? 5 : 4}" alt=""><span>${name}<i> / ${kind}</i></span>`; b.setAttribute('aria-label', name);
     place(b, i); sec.appendChild(b);
     b.addEventListener('click', () => openWork(slug));
     b.addEventListener('pointerenter', () => { const r = rectOf(b); hoverAt(b, r); });
