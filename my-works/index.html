@@ -62,7 +62,7 @@ h1,h2{margin:0;font-family:Astoria,cursive;font-weight:400;line-height:0.95}
 </head>
 <body>
 <canvas id="pond" aria-hidden="true" style="background:#efe9dc"></canvas>
-<script type="speculationrules">{"prefetch":[{"urls":["coddi/","scibat/","articula/","standard-physics/","duolingo/"],"eagerness":"eager"}]}</script>
+<script type="speculationrules">{"prefetch":[{"urls":["coddi/","articula/","standard-physics/"],"eagerness":"eager"}]}</script>
 
 <div id="pads" aria-hidden="true"></div>
 
@@ -101,7 +101,7 @@ const fx = x => OX + x * S, fy = y => OY + y * S;
    pond: seven soft circles melted together (x, y, r). koi: their loop, a rounded rectangle [cx, cy, hw, hh, corner] or a closed list of points.
    hole: paper opened inside the water, a ring [cx, cy, inner, outer] (x stretched 1.5). pads: lily pads riding the water (x, y, size, turn). */
 const FULL = [[200, 200, 620], [720, 120, 600], [1240, 200, 620], [200, 720, 620], [720, 800, 600], [1240, 720, 620], [720, 450, 500]];
-const COVERS = [['coddi', 'Coddi', 'Marketing 2026'], ['scibat', 'SciBAT', 'Website 2026'], ['articula', 'Articula', 'Product 2026'], ['standard-physics', 'Standard Physics', 'Brand 2026'], ['duolingo', 'Duolingo', 'Pitch 2026']];
+const COVERS = [['coddi', 'Coddi', 'Marketing 2026'], ['articula', 'Articula', 'Product 2026'], ['standard-physics', 'Standard Physics', 'Brand 2026']];
 const riverY = x => 470 + 70 * Math.sin(2 * Math.PI * (x - 100) / 1100);
 const SCN = {
   cur:  { pond: FULL, koi: [740, 450, 560, 190, 190], hole: [720, 450, 0, 0], pads: [[60, 70, 230, 20], [1390, 860, 250, -30], [1380, 60, 170, 60]] },
@@ -209,9 +209,9 @@ const CW = 220, CH2 = 151;            // a cover on the ring
 const RING = [720, 465, 300, 1.62];   // centre, radius, sideways stretch
 let ringT0 = -99;                      // when the works last opened: the covers ripple out from the pond then
 let ringRot = 0, ringVel = 0;
-function ringPos(i, rf = 1) { const a = ringRot + i * Math.PI / 3 - Math.PI / 2, r = RING[2] * rf; return [RING[0] + RING[3] * r * Math.cos(a), RING[1] + r * Math.sin(a)]; }
+function ringPos(i, rf = 1) { const a = ringRot + i * 2 * Math.PI / COVERS.length - Math.PI / 2, r = RING[2] * rf; return [RING[0] + RING[3] * r * Math.cos(a), RING[1] + r * Math.sin(a)]; }
 // how close a cover is to the top of the ring, 0..1: that one grows a little, so turning the ring reads like flipping to a project
-function ringTop(i) { const a = ringRot + i * Math.PI / 3 - Math.PI / 2, d = Math.atan2(Math.sin(a + Math.PI / 2), Math.cos(a + Math.PI / 2)); return Math.max(0, Math.cos(Math.min(Math.PI / 2, Math.abs(d) * 1.5))) ** 2; }
+function ringTop(i) { const a = ringRot + i * 2 * Math.PI / COVERS.length - Math.PI / 2, d = Math.atan2(Math.sin(a + Math.PI / 2), Math.cos(a + Math.PI / 2)); return Math.max(0, Math.cos(Math.min(Math.PI / 2, Math.abs(d) * 1.5))) ** 2; }
 function makeCovers(sec, place) {
   COVERS.forEach(([slug, name, kind], i) => {
     const b = document.createElement('button'); b.className = 'cover'; b.type = 'button';
