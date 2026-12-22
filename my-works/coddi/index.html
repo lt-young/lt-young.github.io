@@ -50,7 +50,7 @@ h1,h2{margin:0;font-family:Astoria,cursive;font-weight:400;line-height:0.95}
 </head>
 <body>
 <canvas id="pond" aria-hidden="true" style="background:#efe9dc"></canvas>
-<script type="speculationrules">{"prefetch":[{"urls":["../scibat/","../"],"eagerness":"eager"}]}</script>
+<script type="speculationrules">{"prefetch":[{"urls":["../articula/","../"],"eagerness":"eager"}]}</script>
 <div id="pads" aria-hidden="true"></div>
 
 <div id="pveil" aria-hidden="true"></div>
@@ -91,7 +91,7 @@ h1,h2{margin:0;font-family:Astoria,cursive;font-weight:400;line-height:0.95}
       <h2 style="font-size:72px">it actually happened.</h2>
       <div style="height:26px"></div>
       <p class="lab">next</p>
-      <button class="next" type="button" id="next">SciBAT
+      <button class="next" type="button" id="next">Articula
         <svg width="86" height="24" viewBox="0 0 86 24" fill="none" aria-hidden="true"><path d="M2 13c14-3 30 2 46-1s22-4 34-1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M72 4c4 3 8 6 11 8-4 2-8 5-12 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
     </div>
@@ -220,7 +220,7 @@ let going = false;
 // next: straight on, the pond carries over (this page ends on a big pond at the left, the next opens on one); back: fade through paper to the works
 function go(href, fade) { if (going) return; going = true; if (!fade) { location.href = href; return; } pveil.style.opacity = 1; setTimeout(() => { location.href = href; }, VIRTUAL || matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 450); }
 addEventListener('pageshow', e => { if (e.persisted) { going = false; pveil.style.opacity = 0; } });
-document.getElementById('next').addEventListener('click', () => { go('../scibat/'); });
+document.getElementById('next').addEventListener('click', () => { go('../articula/'); });
 document.getElementById('back').addEventListener('click', () => { go('../', true); });
 
 /* ---------- lily pads ride the water ---------- */
